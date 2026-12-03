@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>광야 굿즈 도감</title>
+<meta name="description" content="빛과 밤의 사랑 육시헌·소휘 공식 굿즈 정가·재판 이력 도감과 내 소장 체크">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f2ea,#17100f);--paper:light-dark(#fffdf9,#221816);--ink:light-dark(#231417,#f3e9e4);--mute:light-dark(#6d5a5c,#bba9a6);--line:light-dark(#e6dbcf,#3a2a27);--band:#6e1424;--acc:light-dark(#8e1d31,#d8586c);--gold:#c9a24a;--goldink:light-dark(#8a6a1c,#e0c070);--ok:light-dark(#2f6b3a,#7fcf8d);--warn:light-dark(#b3261e,#ff8a80);--chip:light-dark(#efe6da,#2d201e)}
+:root[data-c=xiaoyi]{--bg:light-dark(#f2f5f9,#0f141c);--paper:light-dark(#ffffff,#18202b);--ink:light-dark(#152033,#e6edf7);--mute:light-dark(#56627a,#a3b0c4);--line:light-dark(#dbe2ec,#2a3546);--band:#16325c;--acc:light-dark(#1f57a8,#82b4f2);--chip:light-dark(#e6ecf4,#223044)}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;margin:0}
+a{color:var(--acc)}
+.wrap{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+.top{background:var(--band);color:#fff}
+.tabs{display:flex;gap:4px;padding-top:calc(env(safe-area-inset-top,0px) + 10px);align-items:flex-end;flex-wrap:wrap}
+.tabs a{color:#f1e4e0;text-decoration:none;padding:8px 16px;border-radius:10px 10px 0 0;font-weight:700;background:rgba(255,255,255,.08)}
+.tabs a[aria-current=page]{background:rgba(0,0,0,.25);color:#fff}
+.tabs .sp{flex:1}
+.tabs button{background:none;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;padding:6px 12px;font:14px "Noto Sans KR";cursor:pointer;margin-bottom:6px}
+.hero{background:rgba(0,0,0,.25);padding-block:24px 26px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:start}
+h1{font:700 clamp(30px,4.2vw,48px)/1.08 "Gowun Batang",serif;letter-spacing:-.02em;margin:0 0 10px}
+.sub{color:rgba(255,255,255,.8);margin:0 0 18px;max-width:46ch}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat{border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font:700 24px/1.1 "Gowun Batang",serif;white-space:nowrap}
+.stat span{font-size:13px;color:rgba(255,255,255,.75)}
+.rate{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:rgba(255,255,255,.8)}
+.rate input{width:84px;font:16px "Noto Sans KR";padding:4px 8px;border-radius:6px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.2);color:#fff}
+.viewing{background:var(--gold);color:#2b1a05;padding:10px 0;font-weight:500}
+.viewing button{margin-left:8px;font:14px "Noto Sans KR";border:1px solid #2b1a05;background:none;border-radius:6px;padding:3px 10px;cursor:pointer}
+.ladder{background:rgba(0,0,0,.2);border-radius:12px;padding:14px 14px 10px;overflow-x:auto}
+.ladder h2{font:700 15px "Noto Sans KR";margin:0 0 10px;color:#f3dcc0}
+.cols{display:grid;grid-template-columns:repeat(5,minmax(116px,1fr));gap:10px;align-items:end;min-width:560px}
+.col{display:flex;flex-direction:column-reverse;gap:3px}
+.tk{min-height:max(18px,calc(var(--h)*.43px));background:#f8f1ec;color:#2a1418;border-radius:4px;padding:2px 6px;font-size:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;cursor:pointer;border-left:4px solid var(--gold)}
+.tk.own{background:var(--gold);color:#2b1a05}
+.tk span{flex:1 1 auto}.tk em{flex:none;font-style:normal;font-weight:700;white-space:nowrap}
+.yr{font:700 18px "Gowun Batang",serif;text-align:center;margin-top:6px}
+.yr small{display:block;font:12px "Noto Sans KR";color:rgba(255,255,255,.75)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:12px}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.ctr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctr input[type=search]{flex:1 1 220px;font:16px "Noto Sans KR";padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+select{font:15px "Noto Sans KR";padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 12px;font:14px "Noto Sans KR";cursor:pointer;min-height:36px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.count{font-size:13px;color:var(--mute);margin-left:auto}
+main{padding-block:18px 48px}
+.yearhead{font:700 26px "Gowun Batang",serif;margin:26px 0 8px;display:flex;gap:12px;align-items:baseline;border-bottom:2px solid var(--acc);padding-bottom:4px}
+.yearhead span{font:14px "Noto Sans KR";color:var(--mute)}
+.row{display:grid;grid-template-columns:44px 112px minmax(0,1fr) 150px;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px}
+.row.own{border-color:var(--gold);box-shadow:inset 4px 0 0 var(--gold)}
+.th{position:relative;display:block;width:112px;height:112px;border-radius:8px;background:var(--chip);overflow:hidden;border:1px solid var(--line);padding:0;cursor:zoom-in}
+.th img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.th i{position:absolute;left:0;right:0;bottom:0;font:10.5px/1.3 "Noto Sans KR";font-style:normal;background:rgba(0,0,0,.6);color:#fff;padding:2px 4px;text-align:center}
+.th.none{display:grid;place-items:center;font-size:12px;color:var(--mute);text-align:center;padding:6px;cursor:default}
+.ck{width:26px;height:26px;accent-color:var(--acc);margin:2px 0 0 6px;cursor:pointer}
+.nm{font-weight:700;font-size:16px;line-height:1.35}
+.zh{color:var(--mute);font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.tag{font-size:12px;padding:1px 8px;border-radius:999px;background:var(--chip);color:var(--ink);white-space:nowrap}
+.tag.lim{white-space:normal;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
+.tag.unk{background:transparent;border:1px dashed var(--line);color:var(--mute);white-space:normal}
+.meta{font-size:13.5px;color:var(--mute);display:grid;gap:2px}
+.meta b{color:var(--ink);font-weight:500}
+.find{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;align-items:center}
+.find span{font-size:12.5px;color:var(--mute)}
+.find a,.find button{font:12.5px "Noto Sans KR";text-decoration:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:3px 9px;cursor:pointer}
+.find a:hover,.find button:hover{border-color:var(--acc)}
+.pr{text-align:right}
+.pr .p{font:700 22px "Gowun Batang",serif;white-space:nowrap}
+.pr .p.na{font:500 14px "Noto Sans KR";color:var(--mute)}
+.pr .k{font-size:12.5px;color:var(--mute);white-space:nowrap}
+.pr .e{font-size:12px;color:var(--goldink)}
+.chk{margin-top:8px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.chk input{width:120px;font:16px "Noto Sans KR";padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);text-align:right}
+.verdict{font-size:12.5px;font-weight:700;white-space:nowrap}
+.v-ok{color:var(--ok)}.v-mid{color:var(--goldink)}.v-hi{color:var(--warn)}
+.log{grid-column:3/5;border-top:1px dashed var(--line);padding-top:8px;font-size:13.5px}
+.log form{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.log input,.log select{font:15px "Noto Sans KR";padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.log input[name=p]{width:110px}.log input[name=n]{flex:1 1 160px}
+.log button{font:14px "Noto Sans KR";border:0;background:var(--acc);color:#fff;border-radius:6px;padding:5px 12px;cursor:pointer}
+.log table{width:100%;border-collapse:collapse;margin-top:6px;font-size:13px}
+.log td{padding:3px 4px;border-bottom:1px solid var(--line)}
+.log td.x{text-align:right}.log td.x button{background:none;color:var(--mute);padding:0 4px}
+.log .sum{margin:6px 0 0;color:var(--mute)}.log .sum b{color:var(--ink)}
+.notes{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-top:28px;font-size:14px}
+.notes h3{font:700 18px "Gowun Batang",serif;margin:0 0 6px}
+.notes ul{margin:6px 0 0;padding-left:20px}
+.empty{padding:40px 0;text-align:center;color:var(--mute)}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);max-width:min(560px,calc(100vw - 32px));padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog h3{font:700 20px "Gowun Batang",serif;margin:0 0 8px}
+dialog textarea{width:100%;height:110px;font:13px ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px}
+dialog .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+dialog .btns button{font:14px "Noto Sans KR";border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:8px;padding:7px 14px;cursor:pointer}
+dialog .btns button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+dialog p{font-size:14px;color:var(--mute);margin:6px 0}
+#lb{padding:0;max-width:min(720px,calc(100vw - 24px));background:#000}
+#lb img{display:block;max-width:100%;max-height:85vh;margin:0 auto}
+#lb div{color:#fff;font-size:13px;padding:8px 12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#lb a{color:#f3d48a}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:8px;font-size:14px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tk{min-height:max(18px,calc(var(--h)*.2px))}.row{grid-template-columns:36px 84px minmax(0,1fr)}.th{width:84px;height:84px}.pr{grid-column:2/4;text-align:left}.chk{align-items:flex-start}.log{grid-column:1/4}.stat b{font-size:19px}.count{margin-left:0;width:100%}.tabs a{padding:8px 12px}}
+</style>
+</head>
+<body>
+<div class="top">
+ <nav class="wrap tabs" aria-label="캐릭터">
+  <a href="#luchen" data-c="luchen">육시헌</a>
+  <a href="#xiaoyi" data-c="xiaoyi">소휘</a>
+  <span class="sp"></span>
+  <button id="share">내 컬렉션 공유</button>
+  <button id="backup">백업·복원</button>
+ </nav>
+ <div id="viewing" class="viewing" hidden><div class="wrap"><span id="vtxt"></span><button id="vexit">내 기록으로 돌아가기</button></div></div>
+ <header class="hero">
+  <div class="wrap">
+   <div>
+    <h1 id="title">공식 굿즈 도감</h1>
+    <p class="sub" id="lead"></p>
+    <div class="stats">
+     <div class="stat"><b id="sTotal">0</b><span>수록 항목</span></div>
+     <div class="stat"><b id="sOwn">0</b><span id="sOwnL">소장</span></div>
+     <div class="stat"><b id="sSpent">¥0</b><span>소장품 정가 합계</span></div>
+    </div>
+    <label class="rate">환율 1위안 = <input id="rate" type="number" inputmode="decimal" step="1" min="1"> 원 <span>(직접 입력, 원화 환산용)</span></label>
+   </div>
+   <div class="ladder">
+    <h2 id="ladderH">생일 굿즈 정가 사다리</h2>
+    <div class="cols" id="ladder"></div>
+   </div>
+  </div>
+ </header>
+</div>
+
+<div class="bar">
+ <div class="wrap">
+  <div class="ctr">
+   <input type="search" id="q" placeholder="검색: 한국어 · 중국어 · 시리즈 (예: 徽章, 색지, 2024)">
+   <select id="kind" aria-label="분류">
+    <option value="">전체 분류</option>
+    <option value="solo">생일 굿즈 (단독)</option>
+    <option value="group">공식 시리즈 (5인 공통)</option>
+    <option value="collab">콜라보·기타</option>
+   </select>
+   <select id="lim" aria-label="한정 여부">
+    <option value="">한정 여부 전체</option>
+    <option value="y">한정 (기간·수량)</option>
+    <option value="n">상시·일반 판매</option>
+    <option value="u">미확인</option>
+   </select>
+   <select id="own" aria-label="소장 필터">
+    <option value="">소장 전체</option>
+    <option value="y">소장한 것만</option>
+    <option value="n">미소장만</option>
+    <option value="log">시세 기록 있는 것</option>
+   </select>
+   <select id="sort" aria-label="정렬">
+    <option value="date">최신 발매순</option>
+    <option value="old">오래된 순</option>
+    <option value="hi">정가 높은 순</option>
+    <option value="lo">정가 낮은 순</option>
+   </select>
+  </div>
+  <div class="ctr" style="margin-top:8px">
+   <div class="chips" id="years"></div>
+   <span class="count" id="count"></span>
+  </div>
+ </div>
+</div>
+
+<main class="wrap">
+ <div id="list"></div>
+ <section class="notes">
+  <h3>읽는 법과 한계</h3>
+  <ul>
+   <li><b>정가</b>는 공식 굿즈샵 상품 공지(TapTap 「光启电台」 공식 계정)의 가격표 이미지를 직접 판독한 값이에요. 얼리 할인가는 따로 표시했어요. 확인 못 한 값은 <b>미확인</b>으로 두고 지어내지 않았어요.</li>
+   <li><b>공식 시리즈(5인 공통)</b> 썸네일은 해당 시리즈 공지 포스터라 다른 캐릭터가 함께 보일 수 있어요. 이 캐릭터 버전 개별 가격은 대부분 아직 판독 전이에요.</li>
+   <li><b>콜라보·기타</b> 중 출처가 「千岛」인 항목은 팬 데이터베이스 기준이라 공식 공지보다 신뢰도가 낮아요.</li>
+   <li><b>시세 찾기</b> 버튼은 闲鱼·淘宝·번개장터 검색 결과를 새 탭으로 열어 줘요. 이 사이트들은 로그인과 자동 수집 차단이 있어서 시세를 자동으로 긁어오지는 못해요. 본 매물가를 <b>시세 기록</b>에 적어 두면 최저가·중앙값과 정가 대비 %를 계산해 줘요.</li>
+   <li>소장 체크와 시세 기록은 <b>지금 이 브라우저에만</b> 저장돼요. 기기를 바꾸거나 브라우저 데이터를 지우기 전에 <b>백업·복원</b>에서 코드를 복사해 두세요. 친구는 같은 주소로 들어와 각자 체크하면 되고, <b>내 컬렉션 공유</b> 링크를 보내면 내 소장 현황을 읽기 전용으로 보여줄 수 있어요.</li>
+   <li>구매처: 2025년 1월까지는 聚诚品 「光与夜之恋周边商城」 + 天猫 「光与夜之恋旗舰店」, 2025년 4월부터는 위챗 미니프로그램 「光与夜之恋周边商城」 + 天猫 「光与夜之恋旗舰店」이에요. 한국어 시리즈명은 직역이라 한국 서버 공식 명칭과 다를 수 있어요. 2026년 2월 이후 발매분은 아직 조사 전이에요.</li>
+  </ul>
+ </section>
+</main>
+
+<dialog id="bk">
+ <h3>백업·복원</h3>
+ <p>아래 코드에 두 캐릭터의 소장 체크, 시세 기록, 환율이 모두 들어 있어요. 메모장이나 카톡 나에게 보내기에 붙여 두면 다른 기기에서 복원할 수 있어요.</p>
+ <textarea id="bkcode" readonly></textarea>
+ <div class="btns"><button class="pri" id="bkcopy">코드 복사</button><button id="bkfile">파일로 저장</button></div>
+ <p style="margin-top:14px">복원하려면 백업 코드를 붙여 넣고 불러오기를 누르세요. 지금 기록과 합쳐져요.</p>
+ <textarea id="bkin" placeholder="백업 코드 붙여 넣기"></textarea>
+ <div class="btns"><button class="pri" id="bkload">불러오기</button><button id="bkclose">닫기</button></div>
+</dialog>
+
+<dialog id="sh">
+ <h3>내 컬렉션 공유</h3>
+ <p>이 링크를 받은 친구는 내 소장 체크 현황을 읽기 전용으로 볼 수 있어요. 친구의 기록은 바뀌지 않아요. 체크를 바꾸면 링크를 새로 만들어야 해요.</p>
+ <label style="font-size:14px">친구에게 보일 이름 (선택) <input id="shname" maxlength="20" style="font:16px 'Noto Sans KR';padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)"></label>
+ <textarea id="shurl" readonly style="margin-top:8px"></textarea>
+ <div class="btns"><button class="pri" id="shcopy">링크 복사</button><button id="shclose">닫기</button></div>
+</dialog>
+
+<dialog id="lb"><img alt=""><div><span id="lbcap"></span><span><a id="lbsrc" target="_blank" rel="noopener">공식 공지 원본</a> · <a href="#" id="lbx">닫기</a></span></div></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+const CH={
+ luchen:{name:'육시헌',zh:'陆沉',title:'육시헌 공식 굿즈 도감',lead:'빛과 밤의 사랑 육시헌(陆沉) 공식 굿즈의 최초 발매 정가와 재판매 이력. 중고 매물 가격을 넣으면 정가 대비 몇 % 비싼지 바로 보여요.'},
+ xiaoyi:{name:'소휘',zh:'萧逸',title:'소휘 공식 굿즈 도감',lead:'빛과 밤의 사랑 소휘(萧逸) 공식 굿즈의 최초 발매 정가와 재판매 이력. 중고 매물 가격을 넣으면 정가 대비 몇 % 비싼지 바로 보여요.'}
+};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const kindName={solo:'생일·단독',group:'공식 시리즈',collab:'콜라보·기타'};
+const DATA={};
+let ch='luchen',items=[],owned=new Set(),logs={},rate=LS.get('gd-rate',190),yearSel='',viewOnly=null,openLog=new Set();
+const chkVals={};
+$('#rate').value=rate;
+const won=y=>Math.round(y*rate).toLocaleString('ko-KR');
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
+
+// migrate owned checks from the earlier single-character pages if present
+(function(){const old=LS.get('lc-owned',null);if(old&&!LS.get('gd-owned-luchen',null))LS.set('gd-owned-luchen',old)})();
+
+function parseHash(){
+ const h=location.hash.slice(1),p=new URLSearchParams(h.includes('=')?h.slice(h.indexOf('&')+1):'');
+ const c=h.split('&')[0];
+ return {c:CH[c]?c:'luchen',view:p.get('v'),who:p.get('n')};
+}
+async function load(c){
+ if(!DATA[c]){const r=await fetch(`data/${c}.json`,{cache:'no-cache'});DATA[c]=await r.json();}
+ return DATA[c];
+}
+function thumbOf(it){
+ if(!it.thumb)return null;
+ return {src:it.thumb,cap:it.thumb.includes('/series/')?'시리즈 공지 이미지':it.qd&&it.kind==='collab'?'千岛 이미지':''};
+}
+
+async function go(){
+ const {c,view,who}=parseHash();
+ ch=c;document.documentElement.dataset.c=c;
+ for(const a of document.querySelectorAll('.tabs a')){if(a.dataset.c===c)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+ const C=CH[c];$('#title').textContent=C.title;$('#lead').textContent=C.lead;document.title=C.title;
+ $('#ladderH').textContent=`생일 굿즈 정가 사다리 (${C.name} 단독, 공식 공지 기준)`;
+ items=await load(c);
+ if(view!=null){viewOnly={ids:new Set(decodeIds(view)),who:who||'친구'};$('#viewing').hidden=false;$('#vtxt').textContent=`${viewOnly.who}님의 ${C.name} 컬렉션을 보는 중이에요 (읽기 전용).`;}
+ else{viewOnly=null;$('#viewing').hidden=true;}
+ owned=viewOnly?viewOnly.ids:new Set(LS.get('gd-owned-'+c,[]));
+ logs=LS.get('gd-log-'+c,{});
+ $('#sOwnL').textContent=viewOnly?`${viewOnly.who}님 소장`:'내 소장';
+ const ys=[...new Set(items.map(i=>i.year).filter(Boolean))].sort();
+ const years=['전체',...ys,...(items.some(i=>!i.year)?['연도 미확인']:[])];
+ if(!years.includes(+yearSel)&&yearSel!=='연도 미확인')yearSel='';
+ $('#years').innerHTML=years.map(y=>`<button class="chip" data-y="${y}" aria-pressed="${(y==='전체'&&!yearSel)||String(y)===yearSel}">${y}</button>`).join('');
+ render();
+}
+window.addEventListener('hashchange',go);
+$('#years').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;yearSel=b.dataset.y==='전체'?'':b.dataset.y;for(const c of $('#years').children)c.setAttribute('aria-pressed',c===b);render();});
+for(const id of ['#q','#kind','#lim','#own','#sort'])$(id).addEventListener('input',render);
+$('#rate').addEventListener('input',e=>{const v=+e.target.value;if(v>0){rate=v;LS.set('gd-rate',v);render();}});
+
+function priceHTML(it){
+ if(it.price==null)return `<div class="p na">${esc(it.priceTxt||'미확인')}</div>`;
+ return `<div class="p">¥${it.price}<small style="font-size:13px">${esc(it.unit)}</small></div><div class="k">≈ ${won(it.price)}원</div>`+
+ (it.alt?`<div class="k">${esc(it.alt)}위안</div>`:'')+(it.early?`<div class="e">얼리 할인 ¥${it.early}</div>`:'');
+}
+function query(it){
+ const nm=CH[ch].zh;let z=String(it.zh||'').replace(/[（(].*?[)）]/g,'').replace(/系列$/,'');
+ if(it.kind==='group')z=z+' '+nm;
+ else if(!z.includes(nm))z=nm+' '+z;
+ return z.replace(/[【】「」『』·]/g,' ').replace(/\s+/g,' ').trim();
+}
+function findHTML(it){
+ const q=encodeURIComponent(query(it)),qk=encodeURIComponent('광야 '+CH[ch].name+' '+String(it.ko).replace(/\(.*?\)/g,'').replace(/^\d{4}\s*/,'').trim());
+ const qd=(it.src||[]).find(s=>/qiandao/.test(s[0]));
+ const n=(logs[it.id]||[]).length;
+ return `<div class="find"><span>시세 찾기</span>
+ <a href="https://www.goofish.com/search?q=${q}" target="_blank" rel="noopener">闲鱼</a>
+ <a href="https://s.taobao.com/search?q=${q}" target="_blank" rel="noopener">淘宝</a>
+ ${qd?`<a href="${esc(qd[0])}" target="_blank" rel="noopener">千岛</a>`:''}
+ <a href="https://m.bunjang.co.kr/search/products?q=${qk}" target="_blank" rel="noopener">번개장터</a>
+ <button type="button" data-copy="${esc(query(it))}">중국어 검색어 복사</button>
+ ${viewOnly?'':`<button type="button" data-log="${it.id}">시세 기록${n?` (${n})`:''}</button>`}</div>`;
+}
+function median(a){const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2}
+function logHTML(it){
+ const L=(logs[it.id]||[]).slice().sort((a,b)=>b.d.localeCompare(a.d));
+ const krw=L.map(x=>x.cur==='CNY'?x.p*rate:x.p);
+ let sum='';
+ if(L.length){const mn=Math.min(...krw),md=median(krw);
+  const pc=v=>it.price!=null?` (정가 대비 ${Math.round((v/(it.price*rate)-1)*100)>=0?'+':''}${Math.round((v/(it.price*rate)-1)*100)}%)`:'';
+  sum=`<p class="sum">기록 ${L.length}건 · 최저 <b>${Math.round(mn).toLocaleString('ko-KR')}원</b>${pc(mn)} · 중앙값 <b>${Math.round(md).toLocaleString('ko-KR')}원</b>${pc(md)}</p>`;}
+ const today=new Date().toISOString().slice(0,10);
+ return `<div class="log" data-logbox="${it.id}">
+ <form data-logf="${it.id}"><input type="date" name="d" value="${today}" aria-label="본 날짜"><input type="number" name="p" inputmode="decimal" placeholder="매물가" required aria-label="매물가"><select name="cur" aria-label="통화"><option value="KRW">원</option><option value="CNY">위안</option></select><input name="n" placeholder="어디서 봤는지 (예: 闲鱼, 미개봉)" aria-label="메모"><button>추가</button></form>
+ ${sum}${L.length?`<table>${L.map(x=>`<tr><td>${esc(x.d)}</td><td>${x.cur==='CNY'?'¥'+x.p+' ≈ '+won(x.p)+'원':Number(x.p).toLocaleString('ko-KR')+'원'}</td><td>${esc(x.n||'')}</td><td class="x"><button type="button" data-del="${it.id}|${x.t}" aria-label="삭제">✕</button></td></tr>`).join('')}</table>`:'<p class="sum">아직 기록이 없어요. 闲鱼·번개장터에서 본 가격을 적어 두면 시세 흐름을 볼 수 있어요.</p>'}
+ </div>`;
+}
+function rowHTML(it){
+ const o=owned.has(it.id),th=thumbOf(it);
+ const limTag=it.lim==='y'?`<span class="tag lim">한정 · ${esc(it.limTxt)}</span>`:it.lim==='n'?`<span class="tag">${esc(it.limTxt)}</span>`:`<span class="tag unk">한정 여부 ${esc(it.limTxt||'미확인')}</span>`;
+ const re=(it.re||[]).length?it.re.map(r=>`<a href="${esc(r[1])}" target="_blank" rel="noopener">${esc(r[0])} ${esc(r[2])}</a>`).join(' · '):(it.kind==='collab'?'미확인':'확인된 재판 없음');
+ const src=(it.src||[]).map(s=>`<a href="${esc(s[0])}" target="_blank" rel="noopener">${esc(s[1])}</a>`).join(' · ');
+ const chk=it.price!=null?`<div class="chk"><input type="number" inputmode="decimal" placeholder="매물가(원)" data-chk="${it.id}" aria-label="중고 매물가 원화"><span class="verdict" data-out="${it.id}"></span></div>`:'';
+ const lsrc=it.img||((it.src||[])[0]||[])[0]||'';
+ return `<article class="row${o?' own':''}" data-id="${it.id}">
+ <input type="checkbox" class="ck" data-own="${it.id}" ${o?'checked':''} ${viewOnly?'disabled':''} aria-label="소장 여부: ${esc(it.ko)}">
+ ${th?`<button class="th" type="button" data-lb="${it.id}" data-src="${esc(lsrc)}" aria-label="이미지 크게 보기"><img src="${th.src}" alt="${esc(it.ko)} 이미지" loading="lazy">${th.cap?`<i>${th.cap}</i>`:''}</button>`:`<span class="th none">이미지 준비 중</span>`}
+ <div>
+  <div class="nm">${esc(it.ko)}</div>
+  <div class="zh">${esc(it.zh)}</div>
+  <div class="tags"><span class="tag">${kindName[it.kind]||''}</span>${it.kind==='group'?`<span class="tag unk">5인 공통 · ${CH[ch].name} 버전 포함</span>`:''}${limTag}${it.qd?'<span class="tag unk">출처: 팬 DB</span>':''}</div>
+  <div class="meta">
+   <div>발매 <b>${esc(it.date||'미확인')}</b>${it.items?` · 구성 ${esc(it.items)}`:''}</div>
+   <div>재판매 ${re}</div>
+   <div>공식 구매처 ${esc(it.shop)}</div>
+   <div>출처 ${src}${it.img?` · <a href="${esc(it.img)}" target="_blank" rel="noopener">공식 이미지 원본</a>`:''}</div>
+  </div>
+  ${findHTML(it)}
+ </div>
+ <div class="pr">${priceHTML(it)}${chk}</div>
+ ${openLog.has(it.id)&&!viewOnly?logHTML(it):''}
+</article>`;
+}
+function verdict(it,v){
+ if(!(v>0))return ['',''];
+ const pct=Math.round((v/(it.price*rate)-1)*100);
+ if(pct<=10)return [`정가 대비 ${pct>=0?'+':''}${pct}% · 적정`,'v-ok'];
+ if(pct<=50)return [`정가 대비 +${pct}% · 프리미엄`,'v-mid'];
+ return [`정가 대비 +${pct}% · 바가지 주의`,'v-hi'];
+}
+function render(){
+ const q=$('#q').value.trim().toLowerCase(),k=$('#kind').value,l=$('#lim').value,ow=$('#own').value,so=$('#sort').value;
+ const list=items.filter(it=>{
+  if(k&&it.kind!==k)return false;
+  if(l&&it.lim!==l)return false;
+  if(ow==='y'&&!owned.has(it.id))return false;
+  if(ow==='n'&&owned.has(it.id))return false;
+  if(ow==='log'&&!(logs[it.id]||[]).length)return false;
+  if(yearSel){if(yearSel==='연도 미확인'){if(it.year)return false}else if(String(it.year)!==yearSel)return false}
+  if(q&&!(it.ko+' '+it.zh+' '+(it.items||'')+' '+(it.date||'')+' '+(it.series||'')+' '+(it.seriesZh||'')+' '+(it.maker||'')).toLowerCase().includes(q))return false;
+  return true;});
+ const ko={solo:0,group:1,collab:2};
+ if(so==='hi'||so==='lo'){
+  list.sort((a,b)=>(a.price==null)-(b.price==null)||(so==='hi'?b.price-a.price:a.price-b.price));
+  $('#list').innerHTML=list.map(rowHTML).join('')||'<p class="empty">조건에 맞는 굿즈가 없어요. 필터를 바꿔 보세요.</p>';
+ }else{
+  list.sort((a,b)=>(so==='old'?(a.date||'9').localeCompare(b.date||'9'):(b.date||'0').localeCompare(a.date||'0'))||(ko[a.kind]-ko[b.kind]));
+  const groups={};for(const it of list){const y=it.year||'연도 미확인';(groups[y]=groups[y]||[]).push(it)}
+  const keys=Object.keys(groups).sort((a,b)=>a==='연도 미확인'?1:b==='연도 미확인'?-1:(so==='old'?a-b:b-a));
+  $('#list').innerHTML=list.length?keys.map(y=>`<h2 class="yearhead">${y}<span>${groups[y].length}개</span></h2>`+groups[y].map(rowHTML).join('')).join(''):'<p class="empty">조건에 맞는 굿즈가 없어요. 필터를 바꿔 보세요.</p>';
+ }
+ $('#count').textContent=`${list.length} / ${items.length}개 표시`;
+ for(const [id,v] of Object.entries(chkVals)){const inp=document.querySelector(`[data-chk="${id}"]`);if(inp){inp.value=v;upd(id)}}
+ stats();ladder();
+}
+function upd(id){const it=items.find(i=>i.id===id),out=document.querySelector(`[data-out="${id}"]`);if(!it||!out)return;const [t,c]=verdict(it,+chkVals[id]);out.textContent=t;out.className='verdict '+c;}
+function stats(){
+ $('#sTotal').textContent=items.length;
+ $('#sOwn').textContent=items.filter(i=>owned.has(i.id)).length;
+ $('#sSpent').textContent='¥'+items.filter(i=>owned.has(i.id)&&i.price!=null).reduce((s,i)=>s+i.price,0).toLocaleString();
+}
+function ladder(){
+ const ys=[2022,2023,2024,2025,2026];
+ $('#ladder').innerHTML=ys.map(y=>{const its=items.filter(i=>i.kind==='solo'&&i.year===y&&i.price!=null).sort((a,b)=>a.price-b.price);
+  const tot=its.reduce((s,i)=>s+i.price,0);
+  return `<div><div class="col">${its.map(i=>`<div class="tk${owned.has(i.id)?' own':''}" data-jump="${i.id}" title="${esc(i.zh)}" style="--h:${i.price}"><span>${esc(String(i.ko).replace(/^\d{4} (생일 )?/,'').replace(/\s*\(.*\)$/,''))}</span><em>¥${i.price}</em></div>`).join('')}</div><div class="yr">${y}<small>합계 ¥${tot}</small></div></div>`}).join('');
+}
+function resetFilters(){$('#q').value='';$('#kind').value='';$('#lim').value='';$('#own').value='';yearSel='';for(const c of $('#years').children)c.setAttribute('aria-pressed',c.dataset.y==='전체');}
+$('#ladder').addEventListener('click',e=>{const t=e.target.closest('[data-jump]');if(!t)return;resetFilters();render();const r=document.querySelector(`[data-id="${t.dataset.jump}"]`);if(r){r.scrollIntoView({behavior:'smooth',block:'center'});r.animate([{outline:'3px solid #c9a24a'},{outline:'3px solid transparent'}],{duration:1600});}});
+document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.own;if(!id||viewOnly)return;e.target.checked?owned.add(id):owned.delete(id);LS.set('gd-owned-'+ch,[...owned]);e.target.closest('.row').classList.toggle('own',e.target.checked);stats();ladder();});
+document.addEventListener('input',e=>{const id=e.target.dataset&&e.target.dataset.chk;if(!id)return;chkVals[id]=e.target.value;upd(id);});
+function rerow(id){const r=document.querySelector(`[data-id="${id}"]`),it=items.find(i=>i.id===id);if(r&&it){const t=document.createElement('div');t.innerHTML=rowHTML(it);r.replaceWith(t.firstElementChild);if(chkVals[id]){const inp=document.querySelector(`[data-chk="${id}"]`);if(inp){inp.value=chkVals[id];upd(id)}}}}
+document.addEventListener('click',e=>{
+ const lg=e.target.closest('[data-log]');if(lg){const id=lg.dataset.log;openLog.has(id)?openLog.delete(id):openLog.add(id);rerow(id);return}
+ const del=e.target.closest('[data-del]');if(del){const [id,t]=del.dataset.del.split('|');logs[id]=(logs[id]||[]).filter(x=>String(x.t)!==t);if(!logs[id].length)delete logs[id];LS.set('gd-log-'+ch,logs);rerow(id);return}
+ const cp=e.target.closest('[data-copy]');if(cp){copy(cp.dataset.copy).then(()=>toast('검색어를 복사했어요: '+cp.dataset.copy));return}
+ const lb=e.target.closest('[data-lb]');if(lb){const it=items.find(i=>i.id===lb.dataset.lb);const d=$('#lb');d.querySelector('img').src=lb.querySelector('img').src;d.querySelector('img').alt=it.ko;$('#lbcap').textContent=it.ko;const s=$('#lbsrc');s.hidden=!lb.dataset.src;s.href=lb.dataset.src||'#';d.showModal();return}
+});
+$('#lbx').addEventListener('click',e=>{e.preventDefault();$('#lb').close()});
+$('#lb').addEventListener('click',e=>{if(e.target.id==='lb')$('#lb').close()});
+document.addEventListener('submit',e=>{const f=e.target;const id=f.dataset.logf;if(!id)return;e.preventDefault();const p=+f.p.value;if(!(p>0))return;(logs[id]=logs[id]||[]).push({d:f.d.value||new Date().toISOString().slice(0,10),p,cur:f.cur.value,n:f.n.value.trim(),t:Date.now()});LS.set('gd-log-'+ch,logs);rerow(id);toast('시세를 기록했어요');});
+async function copy(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}}
+
+// backup
+const b64e=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
+function bundle(){const o={v:1,rate,at:new Date().toISOString()};for(const c of Object.keys(CH)){o['o_'+c]=LS.get('gd-owned-'+c,[]);o['l_'+c]=LS.get('gd-log-'+c,{})}return 'GD1.'+b64e(JSON.stringify(o))}
+$('#backup').addEventListener('click',()=>{if(viewOnly){toast('읽기 전용 화면에서는 내 기록으로 돌아간 뒤 백업하세요');return}$('#bkcode').value=bundle();$('#bkin').value='';$('#bk').showModal()});
+$('#bkclose').addEventListener('click',()=>$('#bk').close());
+$('#bkcopy').addEventListener('click',()=>copy($('#bkcode').value).then(()=>toast('백업 코드를 복사했어요')));
+$('#bkfile').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('#bkcode').value],{type:'text/plain'}));a.download='광야굿즈도감-백업-'+new Date().toISOString().slice(0,10)+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
+$('#bkload').addEventListener('click',()=>{
+ try{const s=$('#bkin').value.trim();if(!s.startsWith('GD1.'))throw 0;const o=JSON.parse(b64d(s.slice(4)));
+  for(const c of Object.keys(CH)){const cur=new Set(LS.get('gd-owned-'+c,[]));for(const id of o['o_'+c]||[])cur.add(id);LS.set('gd-owned-'+c,[...cur]);
+   const L=LS.get('gd-log-'+c,{});for(const [id,arr] of Object.entries(o['l_'+c]||{})){const have=new Set((L[id]||[]).map(x=>x.t));L[id]=[...(L[id]||[]),...arr.filter(x=>!have.has(x.t))]}LS.set('gd-log-'+c,L)}
+  if(o.rate>0){rate=o.rate;LS.set('gd-rate',rate);$('#rate').value=rate}
+  $('#bk').close();toast('백업을 불러와 합쳤어요');go();
+ }catch(e){toast('백업 코드가 올바르지 않아요')}
+});
+// share (read-only view link)
+function encodeIds(ids){return b64e(ids.join(','))}
+function decodeIds(s){try{return b64d(s).split(',').filter(Boolean)}catch(e){return []}}
+$('#share').addEventListener('click',()=>{
+ if(viewOnly){toast('내 기록으로 돌아간 뒤 공유 링크를 만드세요');return}
+ const ids=items.filter(i=>owned.has(i.id)).map(i=>i.id);
+ if(!ids.length){toast('먼저 소장한 굿즈를 체크해 주세요');return}
+ const mk=()=>{const n=$('#shname').value.trim();$('#shurl').value=location.href.split('#')[0]+'#'+ch+'&v='+encodeIds(ids)+(n?'&n='+encodeURIComponent(n):'')};
+ $('#shname').oninput=mk;mk();$('#sh').showModal();
+});
+$('#shclose').addEventListener('click',()=>$('#sh').close());
+$('#shcopy').addEventListener('click',()=>copy($('#shurl').value).then(()=>toast('링크를 복사했어요')));
+$('#vexit').addEventListener('click',()=>{location.hash=ch});
+go();
+</script>
+</body>
+</html>
