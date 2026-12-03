@@ -9,6 +9,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f7f2ea,#17100f);--paper:light-dark(#fffdf9,#221816);--ink:light-dark(#231417,#f3e9e4);--mute:light-dark(#6d5a5c,#bba9a6);--line:light-dark(#e6dbcf,#3a2a27);--band:#6e1424;--acc:light-dark(#8e1d31,#d8586c);--gold:#c9a24a;--goldink:light-dark(#8a6a1c,#e0c070);--ok:light-dark(#2f6b3a,#7fcf8d);--warn:light-dark(#b3261e,#ff8a80);--chip:light-dark(#efe6da,#2d201e)}
+:root[data-c=qi]{--bg:light-dark(#f1f6f4,#0f1715);--paper:light-dark(#ffffff,#17211e);--ink:light-dark(#142621,#e3efeb);--mute:light-dark(#52685f,#a2b8b0);--line:light-dark(#d9e6e0,#29392f);--band:#1d4a3f;--acc:light-dark(#2a7563,#7fd1bb);--chip:light-dark(#e4efea,#203029)}
+:root[data-c=charlie]{--bg:light-dark(#f5f2f8,#141019);--paper:light-dark(#ffffff,#1d1724);--ink:light-dark(#22182e,#ece6f3);--mute:light-dark(#645a72,#b3a8c2);--line:light-dark(#e2dbea,#342a40);--band:#3f2a5c;--acc:light-dark(#6b46a0,#c0a2ef);--chip:light-dark(#ece6f3,#2a2136)}
+:root[data-c=xia]{--bg:light-dark(#faf5ee,#18120c);--paper:light-dark(#fffdf9,#221a12);--ink:light-dark(#2b1d0f,#f4eadf);--mute:light-dark(#6f5d4a,#c2ae98);--line:light-dark(#ecdfcd,#3d2f20);--band:#8a4a12;--acc:light-dark(#b25f14,#f2a75e);--chip:light-dark(#f2e7d8,#30241a)}
 :root[data-c=xiaoyi]{--bg:light-dark(#f2f5f9,#0f141c);--paper:light-dark(#ffffff,#18202b);--ink:light-dark(#152033,#e6edf7);--mute:light-dark(#56627a,#a3b0c4);--line:light-dark(#dbe2ec,#2a3546);--band:#16325c;--acc:light-dark(#1f57a8,#82b4f2);--chip:light-dark(#e6ecf4,#223044)}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;margin:0}
@@ -117,6 +120,9 @@ dialog p{font-size:14px;color:var(--mute);margin:6px 0}
  <nav class="wrap tabs" aria-label="캐릭터">
   <a href="#luchen" data-c="luchen">육시헌</a>
   <a href="#xiaoyi" data-c="xiaoyi">소휘</a>
+  <a href="#qi" data-c="qi">제신율</a>
+  <a href="#charlie" data-c="charlie">차이수</a>
+  <a href="#xia" data-c="xia">하민성</a>
   <span class="sp"></span>
   <button id="share">내 컬렉션 공유</button>
   <button id="backup">백업·복원</button>
@@ -149,9 +155,10 @@ dialog p{font-size:14px;color:var(--mute);margin:6px 0}
    <select id="kind" aria-label="분류">
     <option value="">전체 분류</option>
     <option value="solo">생일 굿즈 (단독)</option>
-    <option value="group">공식 시리즈 (5인 공통)</option>
+    <option value="group">공식 샵 시리즈</option>
     <option value="collab">콜라보·기타</option>
    </select>
+   <select id="type" aria-label="상품 유형"><option value="">모든 상품 유형</option></select>
    <select id="lim" aria-label="한정 여부">
     <option value="">한정 여부 전체</option>
     <option value="y">한정 (기간·수량)</option>
@@ -184,7 +191,8 @@ dialog p{font-size:14px;color:var(--mute);margin:6px 0}
   <h3>읽는 법과 한계</h3>
   <ul>
    <li><b>정가</b>는 공식 굿즈샵 상품 공지(TapTap 「光启电台」 공식 계정)의 가격표 이미지를 직접 판독한 값이에요. 얼리 할인가는 따로 표시했어요. 확인 못 한 값은 <b>미확인</b>으로 두고 지어내지 않았어요.</li>
-   <li><b>공식 시리즈(5인 공통)</b> 썸네일은 해당 시리즈 공지 포스터라 다른 캐릭터가 함께 보일 수 있어요. 이 캐릭터 버전 개별 가격은 대부분 아직 판독 전이에요.</li>
+   <li><b>2023년 8월까지</b>의 캐릭터별 개별 굿즈(가격·이미지·비고)는 <a href="https://wiki.biligame.com/qqlove/%E5%91%A8%E8%BE%B9%E5%9B%BE%E9%89%B4" target="_blank" rel="noopener">비리비리 위키 周边图鉴</a>(팬 위키)를 가져왔어요. 공식 공지와 대조한 생일 굿즈는 가격이 일치했지만, 팬 위키라 오류가 있을 수 있어 <b>출처: 팬 위키</b> 표시를 붙였어요.</li>
+   <li><b>2023년 9월 이후 공식 샵 시리즈</b>는 아직 캐릭터별로 나누지 못해서 시리즈 단위로 보여요. 썸네일은 그 시리즈 공지 포스터라 다른 캐릭터가 함께 보일 수 있어요.</li>
    <li><b>콜라보·기타</b> 중 출처가 「千岛」인 항목은 팬 데이터베이스 기준이라 공식 공지보다 신뢰도가 낮아요.</li>
    <li><b>시세 찾기</b> 버튼은 闲鱼·淘宝·번개장터 검색 결과를 새 탭으로 열어 줘요. 이 사이트들은 로그인과 자동 수집 차단이 있어서 시세를 자동으로 긁어오지는 못해요. 본 매물가를 <b>시세 기록</b>에 적어 두면 최저가·중앙값과 정가 대비 %를 계산해 줘요.</li>
    <li>소장 체크와 시세 기록은 <b>지금 이 브라우저에만</b> 저장돼요. 기기를 바꾸거나 브라우저 데이터를 지우기 전에 <b>백업·복원</b>에서 코드를 복사해 두세요. 친구는 같은 주소로 들어와 각자 체크하면 되고, <b>내 컬렉션 공유</b> 링크를 보내면 내 소장 현황을 읽기 전용으로 보여줄 수 있어요.</li>
@@ -217,12 +225,17 @@ dialog p{font-size:14px;color:var(--mute);margin:6px 0}
 <script>
 const CH={
  luchen:{name:'육시헌',zh:'陆沉',title:'육시헌 공식 굿즈 도감',lead:'빛과 밤의 사랑 육시헌(陆沉) 공식 굿즈의 최초 발매 정가와 재판매 이력. 중고 매물 가격을 넣으면 정가 대비 몇 % 비싼지 바로 보여요.'},
- xiaoyi:{name:'소휘',zh:'萧逸',title:'소휘 공식 굿즈 도감',lead:'빛과 밤의 사랑 소휘(萧逸) 공식 굿즈의 최초 발매 정가와 재판매 이력. 중고 매물 가격을 넣으면 정가 대비 몇 % 비싼지 바로 보여요.'}
+ xiaoyi:{name:'소휘',zh:'萧逸',title:'소휘 공식 굿즈 도감',lead:'빛과 밤의 사랑 소휘(萧逸) 공식 굿즈의 최초 발매 정가와 재판매 이력. 중고 매물 가격을 넣으면 정가 대비 몇 % 비싼지 바로 보여요.'},
+ qi:{name:'제신율',zh:'齐司礼',title:'제신율 공식 굿즈 도감',lead:'빛과 밤의 사랑 제신율(齐司礼) 공식 굿즈의 정가와 재판매 이력. 중고 매물 가격을 넣으면 정가 대비 몇 % 비싼지 바로 보여요.'},
+ charlie:{name:'차이수',zh:'查理苏',title:'차이수 공식 굿즈 도감',lead:'빛과 밤의 사랑 차이수(查理苏) 공식 굿즈의 정가와 재판매 이력. 중고 매물 가격을 넣으면 정가 대비 몇 % 비싼지 바로 보여요.'},
+ xia:{name:'하민성',zh:'夏鸣星',title:'하민성 공식 굿즈 도감',lead:'빛과 밤의 사랑 하민성(夏鸣星) 공식 굿즈의 정가와 재판매 이력. 중고 매물 가격을 넣으면 정가 대비 몇 % 비싼지 바로 보여요.'}
 };
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const kindName={solo:'생일·단독',group:'공식 시리즈',collab:'콜라보·기타'};
+const kindName={solo:'생일·단독',group:'공식 샵 시리즈',collab:'콜라보·이벤트'};
+let TYPES={};
+fetch('data/types.json').then(r=>r.json()).then(t=>{TYPES=Object.fromEntries(t);$('#type').innerHTML='<option value="">모든 상품 유형</option>'+t.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');if(items.length)render()}).catch(()=>{});
 const DATA={};
 let ch='luchen',items=[],owned=new Set(),logs={},rate=LS.get('gd-rate',190),yearSel='',viewOnly=null,openLog=new Set();
 const chkVals={};
@@ -244,7 +257,7 @@ async function load(c){
 }
 function thumbOf(it){
  if(!it.thumb)return null;
- return {src:it.thumb,cap:it.thumb.includes('/series/')?'시리즈 공지 이미지':it.qd&&it.kind==='collab'?'千岛 이미지':''};
+ return {src:it.thumb,cap:it.thumb.includes('/series/')?'공지 포스터':it.qd&&it.kind==='collab'?'千岛 이미지':''};
 }
 
 async function go(){
@@ -267,13 +280,13 @@ async function go(){
 }
 window.addEventListener('hashchange',go);
 $('#years').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;yearSel=b.dataset.y==='전체'?'':b.dataset.y;for(const c of $('#years').children)c.setAttribute('aria-pressed',c===b);render();});
-for(const id of ['#q','#kind','#lim','#own','#sort'])$(id).addEventListener('input',render);
+for(const id of ['#q','#kind','#type','#lim','#own','#sort'])$(id).addEventListener('input',render);
 $('#rate').addEventListener('input',e=>{const v=+e.target.value;if(v>0){rate=v;LS.set('gd-rate',v);render();}});
 
 function priceHTML(it){
  if(it.price==null)return `<div class="p na">${esc(it.priceTxt||'미확인')}</div>`;
  return `<div class="p">¥${it.price}<small style="font-size:13px">${esc(it.unit)}</small></div><div class="k">≈ ${won(it.price)}원</div>`+
- (it.alt?`<div class="k">${esc(it.alt)}위안</div>`:'')+(it.early?`<div class="e">얼리 할인 ¥${it.early}</div>`:'');
+ (it.alt?`<div class="k" style="white-space:normal">${/^\d/.test(it.alt)?"¥":""}${esc(it.alt)}</div>`:'')+(it.early?`<div class="e">얼리 할인 ¥${it.early}</div>`:'');
 }
 function query(it){
  const nm=CH[ch].zh;let z=String(it.zh||'').replace(/[（(].*?[)）]/g,'').replace(/系列$/,'');
@@ -320,11 +333,12 @@ function rowHTML(it){
  <div>
   <div class="nm">${esc(it.ko)}</div>
   <div class="zh">${esc(it.zh)}</div>
-  <div class="tags"><span class="tag">${kindName[it.kind]||''}</span>${it.kind==='group'?`<span class="tag unk">5인 공통 · ${CH[ch].name} 버전 포함</span>`:''}${limTag}${it.qd?'<span class="tag unk">출처: 팬 DB</span>':''}</div>
+  <div class="tags"><span class="tag">${kindName[it.kind]||''}</span>${(it.types||[]).map(t=>TYPES[t]?`<span class="tag">${TYPES[t]}</span>`:'').join('')}${String(it.id).startsWith('s-')?`<span class="tag unk">시리즈 전체 · ${CH[ch].name} 버전 개별 정보 미확인</span>`:''}${(it.chars||[]).length>1?'<span class="tag unk">5인 공통 굿즈</span>':''}${limTag}${it.qd?'<span class="tag unk">출처: 千岛 팬 DB</span>':''}${it.wiki?'<span class="tag unk">출처: 팬 위키</span>':''}</div>
   <div class="meta">
    <div>발매 <b>${esc(it.date||'미확인')}</b>${it.items?` · 구성 ${esc(it.items)}`:''}</div>
    <div>재판매 ${re}</div>
    <div>공식 구매처 ${esc(it.shop)}</div>
+   ${it.noteZh?`<div>비고(위키 원문) ${esc(it.noteZh)}</div>`:''}
    <div>출처 ${src}${it.img?` · <a href="${esc(it.img)}" target="_blank" rel="noopener">공식 이미지 원본</a>`:''}</div>
   </div>
   ${findHTML(it)}
@@ -341,15 +355,16 @@ function verdict(it,v){
  return [`정가 대비 +${pct}% · 바가지 주의`,'v-hi'];
 }
 function render(){
- const q=$('#q').value.trim().toLowerCase(),k=$('#kind').value,l=$('#lim').value,ow=$('#own').value,so=$('#sort').value;
+ const ty=$('#type').value,q=$('#q').value.trim().toLowerCase(),k=$('#kind').value,l=$('#lim').value,ow=$('#own').value,so=$('#sort').value;
  const list=items.filter(it=>{
   if(k&&it.kind!==k)return false;
+  if(ty&&!(it.types||[]).includes(ty))return false;
   if(l&&it.lim!==l)return false;
   if(ow==='y'&&!owned.has(it.id))return false;
   if(ow==='n'&&owned.has(it.id))return false;
   if(ow==='log'&&!(logs[it.id]||[]).length)return false;
   if(yearSel){if(yearSel==='연도 미확인'){if(it.year)return false}else if(String(it.year)!==yearSel)return false}
-  if(q&&!(it.ko+' '+it.zh+' '+(it.items||'')+' '+(it.date||'')+' '+(it.series||'')+' '+(it.seriesZh||'')+' '+(it.maker||'')).toLowerCase().includes(q))return false;
+  if(q&&!(it.ko+' '+it.zh+' '+(it.items||'')+' '+(it.date||'')+' '+(it.series||'')+' '+(it.seriesZh||'')+' '+(it.maker||'')+' '+(it.noteZh||'')+' '+(it.types||[]).map(t=>TYPES[t]||'').join(' ')).toLowerCase().includes(q))return false;
   return true;});
  const ko={solo:0,group:1,collab:2};
  if(so==='hi'||so==='lo'){
@@ -372,12 +387,12 @@ function stats(){
  $('#sSpent').textContent='¥'+items.filter(i=>owned.has(i.id)&&i.price!=null).reduce((s,i)=>s+i.price,0).toLocaleString();
 }
 function ladder(){
- const ys=[2022,2023,2024,2025,2026];
+ const ys=[...new Set(items.filter(i=>i.kind==='solo'&&i.price!=null&&i.year).map(i=>i.year))].sort();$('#ladder').style.gridTemplateColumns=`repeat(${ys.length},minmax(116px,1fr))`;$('#ladder').style.minWidth=(ys.length*126)+'px';
  $('#ladder').innerHTML=ys.map(y=>{const its=items.filter(i=>i.kind==='solo'&&i.year===y&&i.price!=null).sort((a,b)=>a.price-b.price);
   const tot=its.reduce((s,i)=>s+i.price,0);
   return `<div><div class="col">${its.map(i=>`<div class="tk${owned.has(i.id)?' own':''}" data-jump="${i.id}" title="${esc(i.zh)}" style="--h:${i.price}"><span>${esc(String(i.ko).replace(/^\d{4} (생일 )?/,'').replace(/\s*\(.*\)$/,''))}</span><em>¥${i.price}</em></div>`).join('')}</div><div class="yr">${y}<small>합계 ¥${tot}</small></div></div>`}).join('');
 }
-function resetFilters(){$('#q').value='';$('#kind').value='';$('#lim').value='';$('#own').value='';yearSel='';for(const c of $('#years').children)c.setAttribute('aria-pressed',c.dataset.y==='전체');}
+function resetFilters(){$('#q').value='';$('#kind').value='';$('#type').value='';$('#lim').value='';$('#own').value='';yearSel='';for(const c of $('#years').children)c.setAttribute('aria-pressed',c.dataset.y==='전체');}
 $('#ladder').addEventListener('click',e=>{const t=e.target.closest('[data-jump]');if(!t)return;resetFilters();render();const r=document.querySelector(`[data-id="${t.dataset.jump}"]`);if(r){r.scrollIntoView({behavior:'smooth',block:'center'});r.animate([{outline:'3px solid #c9a24a'},{outline:'3px solid transparent'}],{duration:1600});}});
 document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.own;if(!id||viewOnly)return;e.target.checked?owned.add(id):owned.delete(id);LS.set('gd-owned-'+ch,[...owned]);e.target.closest('.row').classList.toggle('own',e.target.checked);stats();ladder();});
 document.addEventListener('input',e=>{const id=e.target.dataset&&e.target.dataset.chk;if(!id)return;chkVals[id]=e.target.value;upd(id);});
