@@ -265,7 +265,7 @@ async function go(){
  ch=c;document.documentElement.dataset.c=c;
  for(const a of document.querySelectorAll('.tabs a')){if(a.dataset.c===c)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
  const C=CH[c];$('#title').textContent=C.title;$('#lead').textContent=C.lead;document.title=C.title;
- $('#ladderH').textContent=`생일 굿즈 정가 사다리 (${C.name} 단독, 공식 공지 기준)`;
+ $('#ladderH').textContent=`생일 굿즈 정가 사다리 (${C.name} 단독)`;
  items=await load(c);
  if(view!=null){viewOnly={ids:new Set(decodeIds(view)),who:who||'친구'};$('#viewing').hidden=false;$('#vtxt').textContent=`${viewOnly.who}님의 ${C.name} 컬렉션을 보는 중이에요 (읽기 전용).`;}
  else{viewOnly=null;$('#viewing').hidden=true;}
@@ -390,7 +390,7 @@ function ladder(){
  const ys=[...new Set(items.filter(i=>i.kind==='solo'&&i.price!=null&&i.year).map(i=>i.year))].sort();$('#ladder').style.gridTemplateColumns=`repeat(${ys.length},minmax(116px,1fr))`;$('#ladder').style.minWidth=(ys.length*126)+'px';
  $('#ladder').innerHTML=ys.map(y=>{const its=items.filter(i=>i.kind==='solo'&&i.year===y&&i.price!=null).sort((a,b)=>a.price-b.price);
   const tot=its.reduce((s,i)=>s+i.price,0);
-  return `<div><div class="col">${its.map(i=>`<div class="tk${owned.has(i.id)?' own':''}" data-jump="${i.id}" title="${esc(i.zh)}" style="--h:${i.price}"><span>${esc(String(i.ko).replace(/^\d{4} (생일 )?/,'').replace(/\s*\(.*\)$/,''))}</span><em>¥${i.price}</em></div>`).join('')}</div><div class="yr">${y}<small>합계 ¥${tot}</small></div></div>`}).join('');
+  return `<div><div class="col">${its.map(i=>`<div class="tk${owned.has(i.id)?' own':''}" data-jump="${i.id}" title="${esc(i.zh)}" style="--h:${i.price}"><span>${esc(String(i.ko).replace(/^\d{4} (생일 )?/,'').replace(/^\s*·\s*/,'').replace(/\s*\(.*\)$/,''))}</span><em>¥${i.price}</em></div>`).join('')}</div><div class="yr">${y}<small>합계 ¥${tot}</small></div></div>`}).join('');
 }
 function resetFilters(){$('#q').value='';$('#kind').value='';$('#type').value='';$('#lim').value='';$('#own').value='';yearSel='';for(const c of $('#years').children)c.setAttribute('aria-pressed',c.dataset.y==='전체');}
 $('#ladder').addEventListener('click',e=>{const t=e.target.closest('[data-jump]');if(!t)return;resetFilters();render();const r=document.querySelector(`[data-id="${t.dataset.jump}"]`);if(r){r.scrollIntoView({behavior:'smooth',block:'center'});r.animate([{outline:'3px solid #c9a24a'},{outline:'3px solid transparent'}],{duration:1600});}});
