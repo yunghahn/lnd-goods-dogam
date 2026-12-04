@@ -13,14 +13,14 @@ TYPES = [
     ('badge', '캔뱃지', ['徽章', '뱃지', '马口铁']),
     ('stand', '아크릴 스탠드', ['立牌', '스탠드']),
     ('acrylic', '아크릴 오브제·액자', ['摆件', '装饰画', '麻将', '装饰框', '流沙', '砖', '咕卡', '오브제', '액자', '摇摇乐', '셰이커']),
-    ('charm', '키링·참', ['挂件', '吊牌', '挂饰', '钥匙扣', '키링', '护身符', '부적']),
+    ('charm', '키링·참', ['挂绳', '挂件', '吊牌', '挂饰', '钥匙扣', '키링', '护身符', '부적']),
     ('shikishi', '색지', ['色纸', '색지']),
     ('card', '카드·티켓', ['收藏卡', '相卡', '闪卡', '抽拉卡', '拍立得', '明信片', '镭射票', '收藏票', '纪念票', '卡组', '透卡', '小卡', '食玩卡', '卡册', '交通卡', '카드', '티켓']),
     ('poster', '포스터·족자', ['海报', '挂画', '포스터', '족자']),
     ('stationery', '문구·달력', ['贴纸', '书签', '书册', '台历', '月历', '文件夹', '鼠标垫', '书封', '手账', '板夹', '笔记', '다이어리', '달력', '스티커', '클립보드']),
-    ('living', '생활용품·가방', ['居家百货', '杯', '冰箱贴', '手机支架', '箱包', '包', '扇', '丝巾', '餐垫', '컵', '가방']),
+    ('living', '생활용품·가방', ['居家百货', '杯', '冰箱贴', '手机支架', '箱包', '包', '扇', '丝巾', '餐垫', '装饰盘', '帽子', '毛巾', '컵', '가방']),
     ('box', '기프트박스', ['礼盒', '礼包', '박스']),
-    ('jewel', '액세서리', ['戒指', '饰品', '手链', '美甲贴', '项链', '吊坠', '반지', '팔찌', '네일']),
+    ('jewel', '액세서리', ['戒指', '饰品', '手链', '美甲贴', '项链', '吊坠', '发带', '发圈', '반지', '팔찌', '네일']),
     ('media', '음반·도서', ['黑胶', '美术集', '画集', 'LP']),
 ]
 TYPE_NAME = {k: n for k, n, _ in TYPES}
@@ -143,6 +143,31 @@ def wiki_items():
         out.append(it)
     return out
 
+CB = {}
+exec(open(S('collab.py'), encoding='utf-8').read(), CB)
+
+def collab_items(c):
+    """Collab / pop-up goods (src/collab.py), one entry per item per character."""
+    out = []
+    for cid, g in CB['COL'].items():
+        if g.get('chars') and c not in g['chars']: continue
+        n = 0
+        for gzh, gko, its in (g.get('groups') or [('', '', g['items'])]):
+            for it in its:
+                n += 1
+                zh, ko, price, unit = it[:4]
+                iid = f'{cid}-{n}'
+                own = os.path.exists(f'{R}/img/items/{iid}_{c}.webp')
+                thumb = f'img/items/{iid}_{c}.webp' if own else (f'img/items/{iid}_all.webp' if os.path.exists(f'{R}/img/items/{iid}_all.webp') else '')
+                src = ([[it[4], '품목 공지 (웨이보)']] if len(it) > 4 else []) + g['src']
+                out.append(dict(id=iid, kind='collab', chars=[c], year=int(g['date'][:4]), date=g['date'],
+                                ko=f"{g['ko']} · {gko + ' ' if gko else ''}{ko} ({KN[c]} 버전)",
+                                zh=f"{g['zh']} · {gzh + ' ' if gzh else ''}{zh}", items='', price=price, priceTxt='', unit=unit,
+                                early=None, alt='', lim='y', limTxt=g['lim'], re=[], shop=g['shop'], src=src, img='',
+                                note=g['note'] if own or 'sr2' != cid else g['note'].replace('캐릭터별 상품 사진', '전체 상품 사진'),
+                                types=types_of(zh, ko), thumb=thumb))
+    return out
+
 JT = dict(date='2024-01-28', year=2024, lim='y', limTxt='기간한정 예약 (2024-01-28 ~ 02-28)',
           shop='天猫「光与夜之恋旗舰店」· 聚诚品「光与夜之恋周边商城」', re=[],
           src=[['https://www.taptap.cn/moment/499960777503933235', '공식 상품 공지']])
@@ -173,6 +198,7 @@ def build(c):
                       price=98, priceTxt='', unit='', early=None, types=['plush', 'card'], thumb=f'img/{c}/jt-plush.webp', img='', **JT))
     items.append(dict(id='jt-card', kind='collab', chars=[c], ko='「동심」 상하이·시안·광저우 교통카드 (카드형)', zh=f'萌动童心联名交通卡·{CH[c]}款',
                       price=40, priceTxt='', unit='', early=None, types=['card'], thumb='img/series/s-jt.webp', img='', **JT))
+    items.extend(collab_items(c))
     for x in items:
         sid = x['id'] if x['id'].startswith('s-') else 's-' + x['id'].rsplit('-', 1)[0]
         for d, aid in NW['RR'].get(sid, []):
