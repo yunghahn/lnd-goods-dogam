@@ -13,14 +13,16 @@ TYPES = [
     ('badge', '캔뱃지', ['徽章', '뱃지', '马口铁']),
     ('stand', '아크릴 스탠드', ['立牌', '스탠드']),
     ('acrylic', '아크릴 오브제·액자', ['摆件', '装饰画', '麻将', '装饰框', '流沙', '砖', '咕卡', '오브제', '액자', '摇摇乐', '셰이커']),
-    ('charm', '키링·참', ['挂绳', '挂件', '吊牌', '挂饰', '钥匙扣', '키링', '护身符', '부적']),
+    ('charm', '키링·참', ['挂链', '挂绳', '挂件', '吊牌', '挂饰', '钥匙扣', '키링', '护身符', '부적']),
     ('shikishi', '색지', ['色纸', '색지']),
     ('card', '카드·티켓', ['收藏卡', '相卡', '闪卡', '抽拉卡', '拍立得', '明信片', '镭射票', '收藏票', '纪念票', '卡组', '透卡', '小卡', '食玩卡', '卡册', '交通卡', '카드', '티켓']),
     ('poster', '포스터·족자', ['海报', '挂画', '포스터', '족자']),
-    ('stationery', '문구·달력', ['贴纸', '书签', '书册', '台历', '月历', '文件夹', '鼠标垫', '书封', '手账', '板夹', '笔记', '다이어리', '달력', '스티커', '클립보드']),
-    ('living', '생활용품·가방', ['居家百货', '杯', '冰箱贴', '手机支架', '箱包', '包', '扇', '丝巾', '餐垫', '装饰盘', '帽子', '毛巾', '컵', '가방']),
+    ('stationery', '문구·달력', ['邀请函', '贴纸', '书签', '书册', '台历', '月历', '文件夹', '鼠标垫', '书封', '手账', '板夹', '笔记', '다이어리', '달력', '스티커', '클립보드']),
+    ('living', '생활용품·가방', ['数据线', '礼罐', '相框', '居家百货', '杯', '冰箱贴', '手机支架', '箱包', '包', '扇', '丝巾', '餐垫', '装饰盘', '帽子', '毛巾', '컵', '가방']),
     ('box', '기프트박스', ['礼盒', '礼包', '박스']),
     ('jewel', '액세서리', ['戒指', '饰品', '手链', '美甲贴', '项链', '吊坠', '发带', '发圈', '반지', '팔찌', '네일']),
+    ('figure', '피규어', ['手办', '피규어']),
+    ('food', '식음료 콜라보', ['芝士', '蛋糕', '糖型', '음료']),
     ('media', '음반·도서', ['黑胶', '美术集', '画集', 'LP']),
 ]
 TYPE_NAME = {k: n for k, n, _ in TYPES}
@@ -147,7 +149,8 @@ CB = {}
 exec(open(S('collab.py'), encoding='utf-8').read(), CB)
 
 def collab_items(c):
-    """Collab / pop-up goods (src/collab.py), one entry per item per character."""
+    """Collab / pop-up goods (src/collab.py), one entry per item per character.
+    item = (zh, ko, price, unit[, url | {url, priceTxt, note}]); group skip={char: [n,...]} drops items already listed elsewhere."""
     out = []
     for cid, g in CB['COL'].items():
         if g.get('chars') and c not in g['chars']: continue
@@ -157,14 +160,19 @@ def collab_items(c):
                 n += 1
                 zh, ko, price, unit = it[:4]
                 iid = f'{cid}-{n}'
+                if n in (g.get('skip') or {}).get(c, []): continue
+                opt = it[4] if len(it) > 4 and isinstance(it[4], dict) else {}
+                url = it[4] if len(it) > 4 and isinstance(it[4], str) else opt.get('url')
                 own = os.path.exists(f'{R}/img/items/{iid}_{c}.webp')
                 thumb = f'img/items/{iid}_{c}.webp' if own else (f'img/items/{iid}_all.webp' if os.path.exists(f'{R}/img/items/{iid}_all.webp') else '')
-                src = ([[it[4], '품목 공지 (웨이보)']] if len(it) > 4 else []) + g['src']
+                src = ([[url, '품목 공지 (웨이보)']] if url else []) + g['src']
+                gnote = g['note'] if own or 'sr2' != cid else g['note'].replace('캐릭터별 상품 사진', '전체 상품 사진')
                 out.append(dict(id=iid, kind='collab', chars=[c], year=int(g['date'][:4]), date=g['date'],
                                 ko=f"{g['ko']} · {gko + ' ' if gko else ''}{ko} ({KN[c]} 버전)",
-                                zh=f"{g['zh']} · {gzh + ' ' if gzh else ''}{zh}", items='', price=price, priceTxt='', unit=unit,
-                                early=None, alt='', lim='y', limTxt=g['lim'], re=[], shop=g['shop'], src=src, img='',
-                                note=g['note'] if own or 'sr2' != cid else g['note'].replace('캐릭터별 상품 사진', '전체 상품 사진'),
+                                zh=f"{g['zh']} · {gzh + ' ' if gzh else ''}{zh}", items='', price=price,
+                                priceTxt=opt.get('priceTxt', '' if price is not None else '미확인'), unit=unit,
+                                early=None, alt=opt.get('alt', ''), lim='y', limTxt=g['lim'], re=[], shop=g['shop'], src=src, img='',
+                                note=(opt['note'] + ' ' if opt.get('note') else '') + gnote,
                                 types=types_of(zh, ko), thumb=thumb))
     return out
 
