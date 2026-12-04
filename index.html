@@ -176,6 +176,7 @@ main{padding-top:6px}
 .log td.x{text-align:right}.log td.x button{background:none;color:var(--mute);padding:0 4px}
 .log .sum{margin:6px 0 0;color:var(--mute)}.log .sum b{color:var(--ink)}
 .empty{padding:40px 0;text-align:center;color:var(--mute);font:16px var(--f)}
+.more{padding:28px 0 40px;text-align:center;color:var(--mute);font:14px var(--f)}
 .notes{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-top:36px;font-size:14.5px;line-height:1.7;position:relative}
 .notes li+li{margin-top:6px}
 .notes h3,.sec h2{font:700 18px var(--f);margin:0 0 6px;color:var(--acc)}
@@ -346,6 +347,7 @@ dialog p{font-size:14px;color:var(--mute);margin:6px 0}
 
    <main>
     <div id="list"></div>
+    <div id="more" class="more" hidden aria-hidden="true">더 불러오는 중…</div>
     <section class="notes">
      <h3>읽는 법과 한계</h3>
      <ul>
@@ -430,11 +432,11 @@ async function fetchRate(force){
   async()=>{const r=await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/cny.json');const j=await r.json();return {v:j.cny.krw,date:j.date}},
   async()=>{const r=await fetch('https://latest.currency-api.pages.dev/v1/currencies/cny.json');const j=await r.json();return {v:j.cny.krw,date:j.date}}
  ];
- for(const f of srcs){try{const o=await f();if(o.v>50&&o.v<1000){rateAuto={...o,at:Date.now()};LS.set('gd-rate-auto',rateAuto);if(rateMode==='auto'){rate=o.v;refresh()}rateUI();return}}catch(e){}}
+ for(const f of srcs){try{const o=await f();if(o.v>50&&o.v<1000){rateAuto={...o,at:Date.now()};LS.set('gd-rate-auto',rateAuto);if(rateMode==="auto"){rate=o.v;refresh(true)}rateUI();return}}catch(e){}}
  rateUI();
 }
 $('#rate').addEventListener('input',e=>{const v=+e.target.value;if(v>0){rate=v;rateMode='manual';LS.set('gd-rate',v);LS.set('gd-rate-mode','manual');rateUI();refresh(true)}});
-$('#rateAuto').addEventListener('click',()=>{rateMode='auto';LS.set('gd-rate-mode','auto');if(rateAuto)rate=rateAuto.v;rateUI();refresh();fetchRate(true)});
+$('#rateAuto').addEventListener('click',()=>{rateMode='auto';LS.set('gd-rate-mode','auto');if(rateAuto)rate=rateAuto.v;rateUI();refresh(true);fetchRate(true)});
 
 // migrate owned checks from the earlier single-character pages if present
 (function(){const old=LS.get('lc-owned',null);if(old&&!LS.get('gd-owned-luchen',null))LS.set('gd-owned-luchen',old)})();
@@ -488,11 +490,11 @@ async function go(){
  if(H.j){resetFilters();render();jumpTo(H.j);history.replaceState(null,'','#'+c)}
 }
 window.addEventListener('hashchange',go);
-function jumpTo(id){const r=document.querySelector(`[data-id="${CSS.escape(id)}"]`);if(r){r.scrollIntoView({behavior:'smooth',block:'center'});r.animate([{outline:'3px solid var(--tab)'},{outline:'3px solid transparent'}],{duration:1800});}}
+function jumpTo(id){moreUntil(id);const r=document.querySelector(`[data-id="${CSS.escape(id)}"]`);if(r){r.scrollIntoView({behavior:'smooth',block:'center'});r.animate([{outline:'3px solid var(--tab)'},{outline:'3px solid transparent'}],{duration:1800});}}
 $('#years').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;yearSel=b.dataset.y==='전체'?'':b.dataset.y;for(const c of $('#years').children)c.setAttribute('aria-pressed',c===b);render();});
 for(const id of ['#q','#kind','#type','#lim','#own','#sort'])$(id).addEventListener('input',render);
 function refresh(keepFocus){
- if(page==='dex'){if(keepFocus){document.querySelectorAll('[data-paid]').forEach(i=>updPaid(i.dataset.paid));for(const id of openLog)rerow(id);stats();ladder()}else render()}
+ if(page==='dex'){if(keepFocus){updRows();for(const id of openLog)rerow(id);stats();ladder()}else render()}
  else if(page==='me')renderMe();else renderWish();
 }
 
@@ -615,17 +617,34 @@ function render(){
  const empty=`<p class="empty">${ow==='w'?'아직 위시리스트에 담은 굿즈가 없어요. 카드 왼쪽 ♡를 눌러 담아 보세요.':'조건에 맞는 굿즈가 없어요. 필터를 바꿔 보세요.'}</p>`;
  if(so==='hi'||so==='lo'){
   list.sort((a,b)=>(a.price==null)-(b.price==null)||(so==='hi'?b.price-a.price:a.price-b.price));
-  $('#list').innerHTML=list.map(rowHTML).join('')||empty;
+  RQ=list.map(it=>({it}));
  }else{
   list.sort((a,b)=>(so==='old'?(a.date||'9').localeCompare(b.date||'9'):(b.date||'0').localeCompare(a.date||'0'))||(ko[a.kind]-ko[b.kind]));
   const groups={};for(const it of list){const y=it.year||'연도 미확인';(groups[y]=groups[y]||[]).push(it)}
   const keys=Object.keys(groups).sort((a,b)=>a==='연도 미확인'?1:b==='연도 미확인'?-1:(so==='old'?a-b:b-a));
-  $('#list').innerHTML=list.length?keys.map(y=>`<h2 class="yearhead">${y}<span>${groups[y].length}개</span></h2>`+groups[y].map(rowHTML).join('')).join(''):empty;
+  RQ=[];for(const y of keys){RQ.push({y,n:groups[y].length});for(const it of groups[y])RQ.push({it})}
  }
+ RN=0;$('#list').innerHTML=list.length?'':empty;more(STEP);
  $('#count').textContent=`${list.length} / ${items.length}개 표시`;
- document.querySelectorAll('[data-paid]').forEach(i=>updPaid(i.dataset.paid));
  stats();ladder();rateUI();
 }
+// Cards are drawn a screenful at a time: 700 cards with photos at once made phones run out of memory and reload the page.
+let RQ=[],RN=0;const STEP=20;
+function more(n){
+ if(RN>=RQ.length){$('#more').hidden=true;return}
+ const part=RQ.slice(RN,RN+n);RN+=part.length;
+ $('#list').insertAdjacentHTML('beforeend',part.map(x=>x.y!=null?`<h2 class="yearhead">${x.y}<span>${x.n}개</span></h2>`:rowHTML(x.it)).join(''));
+ for(const x of part)if(x.it)updPaid(x.it.id);
+ for(const im of $('#list').querySelectorAll('.th img:not([data-w])')){im.dataset.w=1;imgIO.observe(im)}
+ $('#more').hidden=RN>=RQ.length;
+}
+// Photos far above or below the screen are let go and fetched again on the way back, so a long scroll doesn't pile up hundreds of decoded images.
+const imgIO=new IntersectionObserver(es=>{for(const e of es){const im=e.target;
+ if(e.isIntersecting){if(im.dataset.s){im.src=im.dataset.s;delete im.dataset.s}}
+ else if(im.getAttribute('src')&&im.complete){im.dataset.s=im.getAttribute('src');im.removeAttribute('src')}}},{rootMargin:'3000px 0px'});
+function moreUntil(id){const i=RQ.findIndex(x=>x.it&&x.it.id===id);if(i>=RN)more(i-RN+STEP)}
+const moreIO=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)&&page==='dex'){more(STEP);requestAnimationFrame(()=>{const m=$('#more');if(!m.hidden&&m.getBoundingClientRect().top<innerHeight+1500)more(STEP)})}},{rootMargin:'1500px 0px'});
+moreIO.observe($('#more'));
 function stats(){
  $('#sTotal').textContent=items.length;
  $('#sOwn').textContent=items.filter(i=>owned.has(i.id)).length;
@@ -648,6 +667,7 @@ function renderIllu(){
 }
 $('#illuPick').addEventListener('click',e=>{const b=e.target.closest('[data-illu]');if(!b)return;LS.set('gd-illu-'+ch,+b.dataset.illu);renderIllu()});
 $('#illuBig').addEventListener('click',()=>{const x=(ILLU[ch]||[])[+$('#illuBig').dataset.i||0];if(x)openLb(x.f,`${CH[ch].name} 「${x.zh}」`,x.src,'위키 원본 (고해상도)')});
+function updRows(){for(const r of document.querySelectorAll('#list .row')){const it=items.find(i=>i.id===r.dataset.id),pr=it&&r.querySelector('.pr');if(pr&&pr.firstElementChild&&!pr.firstElementChild.classList.contains('paid'))pr.firstElementChild.outerHTML=priceHTML(it);if(it)updPaid(it.id)}}
 function rerow(id){const r=document.querySelector(`[data-id="${CSS.escape(id)}"]`),it=items.find(i=>i.id===id);if(r&&it){const t=document.createElement('div');t.innerHTML=rowHTML(it);r.replaceWith(t.firstElementChild);updPaid(id)}}
 function setOwned(id,on){on?owned.add(id):owned.delete(id);LS.set(K.own(ch),[...owned]);}
 document.addEventListener('change',e=>{
