@@ -157,6 +157,11 @@ main{padding-top:6px}
 .yin input{width:92px;font:18px var(--f);border:0;background:transparent;color:var(--ink);text-align:right;padding:2px 0}
 .yin input:focus{outline:none}.yin:focus-within{border-color:var(--acc)}
 .kw{font-size:12.5px;color:var(--mute);white-space:nowrap;min-height:1.2em}
+.where{font:14px var(--f);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:3px 6px;max-width:150px}
+.krw{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--mute);cursor:pointer;white-space:nowrap}
+.krw input{width:16px;height:16px;accent-color:var(--acc);margin:0}
+.krw.on{color:var(--ink);font-weight:600}
+.wtag{display:inline-block;font-size:12px;padding:0 7px;border-radius:999px;border:1px solid var(--line);color:var(--mute);margin-left:4px;white-space:nowrap}
 .verdict{font:700 13px/1.3 var(--f);white-space:nowrap}
 .v-ok{color:var(--ok)}.v-mid{color:var(--mid)}.v-hi{color:var(--warn)}
 .log{grid-column:3/5;border-top:1px dashed var(--line);padding-top:8px;font-size:13.5px}
@@ -347,7 +352,7 @@ dialog p{font-size:14px;color:var(--mute);margin:6px 0}
       <li><b>정가</b>는 공식 굿즈샵 상품 공지(TapTap 「光启电台」 공식 계정, 2025년 12월 이후는 샤오미 게임센터에 올라온 같은 공지) 가격표를 직접 판독한 값이에요. 얼리 할인가는 따로 표시했어요. 확인 못 한 값은 <b>미확인</b>으로 두고 지어내지 않았어요.</li>
       <li><b>2023년 8월까지</b>의 캐릭터별 개별 굿즈는 <a href="https://wiki.biligame.com/qqlove/%E5%91%A8%E8%BE%B9%E5%9B%BE%E9%89%B4" target="_blank" rel="noopener">비리비리 위키 周边图鉴</a>(팬 위키)를 가져왔어요. 팬 위키라 오류가 있을 수 있어 <b>출처: 팬 위키</b> 표시를 붙였어요.</li>
       <li><b>공식 샵 시리즈</b> 이미지는 공지 포스터에서 그 캐릭터 버전만 잘라낸 것이에요(포스터 배치 순서 기준). 나누기 애매한 품목은 5인 전체 사진을 넣었어요.</li>
-      <li><b>내가 산 값</b>과 <b>시세 기록</b>은 위안(¥)으로 적고, 원화는 환율로 자동 환산해요. 환율은 하루 한 번 공개 환율 API에서 불러오고, 직접 고쳐 쓸 수도 있어요.</li>
+      <li><b>내가 산 값</b>과 <b>시세 기록</b>은 위안(¥)으로 적고, 원화는 환율로 자동 환산해요. 한국에서 양도받은 굿즈는 「한국에서 양도 (원화)」를 켜면 원화(₩)로 적을 수 있고, 이때는 정가를 오늘 환율로 원화 환산해서 비교해요. 산 곳(타오바오·闲鱼·번개장터 등)도 골라 두면 마이페이지 가계부에 산 곳별로 모여요. 환율은 하루 한 번 공개 환율 API에서 불러오고, 직접 고쳐 쓸 수도 있어요.</li>
       <li><b>시세 찾기</b> 버튼은 闲鱼·淘宝·번개장터 검색 결과를 새 탭으로 열어 줘요. 자동으로 시세를 긁어오지는 못해요.</li>
       <li>소장 체크·위시·메모·산 값은 <b>지금 이 브라우저에만</b> 저장돼요. 기기를 바꾸기 전에 <b>마이페이지 → 백업</b>에서 코드를 복사해 두세요.</li>
       <li>한국어 시리즈명은 직역이라 한국 서버 공식 명칭과 다를 수 있어요. 2026년 11월 공지까지 반영했어요.</li>
@@ -493,7 +498,7 @@ function refresh(keepFocus){
 
 // ---------- dex rows ----------
 function priceHTML(it){
- if(it.price==null)return `<div class="lbl">정가</div><div class="p na">${esc(it.priceTxt||'미확인')}</div>`;
+ if(it.price==null)return `<div><div class="lbl">정가</div><div class="p na">${esc(it.priceTxt||'미확인')}</div>${it.alt?`<div class="k" style="white-space:normal">${esc(it.alt)}</div>`:''}</div>`;
  return `<div><div class="lbl">정가</div><div class="p">¥${it.price}<small style="font-size:13px">${esc(it.unit)}</small></div><div class="k">≈ ${won(it.price)}원</div>`+
  (it.alt?`<div class="k" style="white-space:normal">${/^\d/.test(it.alt)?"¥":""}${esc(it.alt)}</div>`:'')+(it.early?`<div class="e">얼리 할인 ¥${it.early}</div>`:'')+'</div>';
 }
@@ -536,11 +541,18 @@ function memoHTML(it){
  if(openMemo.has(it.id))return `<div class="memoed"><textarea data-memo="${it.id}" placeholder="예: 2025-03 闲鱼에서 미개봉으로 구매, 포카는 소휘 버전으로 교환함" aria-label="${esc(it.ko)} 메모">${esc(m)}</textarea><div><span data-msave="${it.id}">${m?'자동 저장돼요':'쓰면 자동 저장돼요'}</span><button type="button" data-memodone="${it.id}">다 썼어요</button></div></div>`;
  return m?`<div class="memo" data-memoopen="${it.id}" title="눌러서 수정">${esc(m)}</div>`:'';
 }
-function paidVal(id){const x=paid[id];return x&&x.p>0?x.p:null}
+const WHERE={taobao:'타오바오·天猫',xianyu:'闲鱼(셴위)',bunjang:'번개장터',official:'공식몰(위챗)',etc:'기타'};
+const toCnyP=x=>x&&x.p>0?(x.cur==='KRW'?x.p/rate:x.p):null; // paid entry -> yuan (KRW entries use today's rate)
+const wonFmt=v=>Math.round(v).toLocaleString('ko-KR');
+const paidTxt=x=>x.cur==='KRW'?`${wonFmt(x.p)}원`:yen(x.p);
+function paidVal(id){return toCnyP(paid[id])}
 function paidHTML(it){
  if(viewOnly)return '';
- const v=paidVal(it.id);
- return `<div class="paid"><div class="lbl">내가 산 값</div><label class="yin"><span>¥</span><input type="number" inputmode="decimal" step="0.01" min="0" placeholder="0" value="${v??''}" data-paid="${it.id}" aria-label="${esc(it.ko)} 내가 산 값 위안"></label><div class="kw" data-kw="${it.id}"></div><div class="verdict" data-out="${it.id}"></div></div>`;
+ const x=paid[it.id]||{},k=x.cur==='KRW',v=x.p>0?x.p:'';
+ return `<div class="paid"><div class="lbl">내가 산 값</div>
+ <select class="where" data-where="${it.id}" aria-label="${esc(it.ko)} 산 곳"><option value="">산 곳 선택</option>${Object.entries(WHERE).map(([a,b])=>`<option value="${a}"${x.where===a?' selected':''}>${b}</option>`).join('')}</select>
+ <label class="krw${k?' on':''}" title="한국에서 양도받아 원화로 낸 경우"><input type="checkbox" data-cur="${it.id}"${k?' checked':''}>한국에서 양도 (원화)</label>
+ <label class="yin"><span>${k?'₩':'¥'}</span><input type="number" inputmode="decimal" step="${k?1:0.01}" min="0" placeholder="0" value="${v}" data-paid="${it.id}" aria-label="${esc(it.ko)} 내가 산 값 ${k?'원':'위안'}"></label><div class="kw" data-kw="${it.id}"></div><div class="verdict" data-out="${it.id}"></div></div>`;
 }
 function rowHTML(it,i){
  const o=owned.has(it.id),w=wish.has(it.id),th=thumbOf(it);
@@ -572,7 +584,7 @@ function rowHTML(it,i){
 }
 function verdict(it,v){
  if(!(v>0)||it.price==null)return ['',''];
- const pct=Math.round((v/it.price-1)*100);
+ const pct=Math.round((v/it.price-1)*100); // v is already in yuan; a won price is compared with the list price at today's rate
  if(pct<-5)return [`정가 대비 ${pct}% · 저렴하게 삼`,'v-ok'];
  if(pct<=10)return [`정가 대비 ${pct>=0?'+':''}${pct}% · 적정`,'v-ok'];
  if(pct<=50)return [`정가 대비 +${pct}% · 프리미엄`,'v-mid'];
@@ -580,7 +592,8 @@ function verdict(it,v){
 }
 function updPaid(id){
  const it=items.find(i=>i.id===id),kw=document.querySelector(`[data-kw="${CSS.escape(id)}"]`),out=document.querySelector(`[data-out="${CSS.escape(id)}"]`);if(!it||!kw)return;
- const v=paidVal(id);kw.textContent=v?`≈ ${won(v)}원`:'위안으로 적어요';
+ const x=paid[id]||{},v=paidVal(id);
+ kw.textContent=v?(x.cur==='KRW'?`≈ ${yen(Math.round(v*100)/100)} · 정가 ${it.price!=null?won(it.price)+'원':'미확인'}`:`≈ ${won(v)}원`):(x.cur==='KRW'?'원화로 적어요':'위안으로 적어요');
  const [t,c]=verdict(it,v);out.textContent=t;out.className='verdict '+c;
 }
 function render(){
@@ -637,12 +650,23 @@ $('#illuPick').addEventListener('click',e=>{const b=e.target.closest('[data-illu
 $('#illuBig').addEventListener('click',()=>{const x=(ILLU[ch]||[])[+$('#illuBig').dataset.i||0];if(x)openLb(x.f,`${CH[ch].name} 「${x.zh}」`,x.src,'위키 원본 (고해상도)')});
 function rerow(id){const r=document.querySelector(`[data-id="${CSS.escape(id)}"]`),it=items.find(i=>i.id===id);if(r&&it){const t=document.createElement('div');t.innerHTML=rowHTML(it);r.replaceWith(t.firstElementChild);updPaid(id)}}
 function setOwned(id,on){on?owned.add(id):owned.delete(id);LS.set(K.own(ch),[...owned]);}
+document.addEventListener('change',e=>{
+ const d=e.target.dataset||{};if(viewOnly||!(d.where||d.cur))return;
+ const id=d.where||d.cur,o={...(paid[id]||{})};
+ if(d.where){if(e.target.value)o.where=e.target.value;else delete o.where;
+  if(o.where==='bunjang'&&!(o.p>0)&&o.cur!=='KRW'){o.cur='KRW';toast('번개장터는 원화로 적도록 바꿨어요')}}
+ if(d.cur){if(e.target.checked){o.cur='KRW'}else delete o.cur;toast(e.target.checked?'원화(₩)로 적어요. 정가는 오늘 환율로 원화 환산해 비교해요':'위안(¥)으로 적어요')}
+ if(!(o.p>0)&&!o.where&&!o.cur)delete paid[id];else paid[id]=o;
+ LS.set(K.paid(ch),paid);rerow(id);stats();
+ const i=document.querySelector(`[data-${d.cur?'cur':'where'}="${CSS.escape(id)}"]`);if(i)i.focus();
+});
 document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.own;if(!id||viewOnly)return;setOwned(id,e.target.checked);if(e.target.checked&&wish.has(id)){wish.delete(id);LS.set(K.wish(ch),[...wish]);toast('소장 체크하면서 위시리스트에서 뺐어요')}rerow(id);stats();ladder();});
 const saveT={};
 document.addEventListener('input',e=>{
  const d=e.target.dataset||{};
  if(d.paid){const id=d.paid,v=+e.target.value;
-  if(v>0){paid[id]={p:v,d:(paid[id]&&paid[id].d)||new Date().toISOString().slice(0,10)}}else delete paid[id];
+  const o=paid[id]||{};
+  if(v>0){paid[id]={...o,p:v,d:o.d||new Date().toISOString().slice(0,10)}}else if(o.where||o.cur){paid[id]={...o,p:0}}else delete paid[id];
   clearTimeout(saveT['p'+id]);saveT['p'+id]=setTimeout(()=>{LS.set(K.paid(ch),paid);if(v>0&&!owned.has(id)){setOwned(id,true);if(wish.has(id)){wish.delete(id);LS.set(K.wish(ch),[...wish])}const r=document.querySelector(`[data-id="${CSS.escape(id)}"]`);if(r){r.classList.add('own');r.querySelector('.ck').checked=true;const tw=r.querySelector('.thw');if(tw&&!tw.querySelector('.stampo'))tw.insertAdjacentHTML('beforeend','<span class="stampo" aria-hidden="true">소장</span>');const h=r.querySelector('.ht');if(h){h.setAttribute('aria-pressed','false');h.textContent='♡'}}toast('산 값을 적어서 소장으로 체크했어요');ladder();stats()}},500);
   updPaid(id);stats();return}
  if(d.memo){const id=d.memo,v=e.target.value;if(v.trim())memos[id]=v;else delete memos[id];
@@ -700,11 +724,11 @@ function renderMe(){
  for(const c of CK){const m=mine(c);
   const ownIts=[...m.own].map(id=>m.by[id]).filter(Boolean);
   const p=Object.entries(m.paid).filter(([id,x])=>x&&x.p>0&&m.by[id]);
-  const ps=p.reduce((a,[,x])=>a+x.p,0),ls=ownIts.reduce((a,i)=>a+(i.price||0),0),pl=p.reduce((a,[id])=>a+(m.by[id].price||0),0);
+  const ps=p.reduce((a,[,x])=>a+toCnyP(x),0),ls=ownIts.reduce((a,i)=>a+(i.price||0),0),pl=p.reduce((a,[id])=>a+(m.by[id].price||0),0);
   const mc=Object.keys(m.memo).filter(id=>m.by[id]).length,lc=Object.values(m.log).reduce((a,x)=>a+x.length,0);
   rows.push({c,own:ownIts.length,tot:m.its.length,wish:[...m.wish].filter(id=>m.by[id]).length,paid:ps,list:ls,pl,pn:p.length,memo:mc,log:lc});
   T.own+=ownIts.length;T.wish+=rows.at(-1).wish;T.paid+=ps;T.list+=ls;T.memo+=mc;T.log+=lc;T.pl=(T.pl||0)+pl;T.pn=(T.pn||0)+p.length;
-  for(const [id,x] of p){const it=m.by[id];ledger.push({c,it,p:x.p,d:x.d||''})}
+  for(const [id,x] of p){const it=m.by[id];ledger.push({c,it,p:toCnyP(x),x,d:x.d||''})}
   for(const [id,t] of Object.entries(m.memo)){if(m.by[id])memoL.push({c,it:m.by[id],t})}
  }
  ledger.sort((a,b)=>b.d.localeCompare(a.d));
@@ -715,12 +739,13 @@ function renderMe(){
   <p class="sub" style="margin-top:6px">다섯 캐릭터의 소장·위시·메모·산 값을 한눈에 모아 봤어요. 기록은 이 브라우저에만 있으니 가끔 백업해 두세요.</p></div>
   <div class="btnrow"><button class="btn pri" type="button" id="meBackup">백업·복원</button><a class="btn" href="#wish" style="text-decoration:none">♡ 위시리스트 보기</a></div></header>
  <div class="notes4" style="margin-top:18px"><div class="pin"><b>${T.own}</b><span>소장한 굿즈</span></div><div class="pin"><b>${T.wish}</b><span>위시</span></div><div class="pin"><b>${yen(T.paid)}</b><span>실제로 쓴 돈</span><small>≈ ${won(T.paid)}원</small></div><div class="pin"><b>${yen(T.list)}</b><span>소장품 정가 합계</span><small>≈ ${won(T.list)}원</small></div></div>
- <p class="hint">${T.pn?`산 값을 적은 ${T.pn}개는 정가 합계 ${yen(T.pl)}보다 ${diff>=0?`${diff}% 더 주고`:`${-diff}% 싸게`} 샀어요.`:'도감 카드 오른쪽 「내가 산 값」에 위안으로 적으면 실제로 쓴 돈이 여기 모여요.'} 환율 1위안 = ${Math.round(rate*100)/100}원 (${rateMode==='manual'?'직접 입력':rateAuto?rateAuto.date+' 자동':'기본값'})</p>
+ <p class="hint">${T.pn?`산 값을 적은 ${T.pn}개는 정가 합계 ${yen(T.pl)}보다 ${diff>=0?`${diff}% 더 주고`:`${-diff}% 싸게`} 샀어요.`:'도감 카드의 「내가 산 값」에 적으면 실제로 쓴 돈이 여기 모여요. 한국에서 양도받은 건 「한국에서 양도 (원화)」를 켜고 원화로 적으면 돼요.'} 환율 1위안 = ${Math.round(rate*100)/100}원 (${rateMode==='manual'?'직접 입력':rateAuto?rateAuto.date+' 자동':'기본값'})</p>
  <section class="sec"><h2>캐릭터별 장부</h2><div class="tblw"><table class="ledger"><thead><tr><th>캐릭터</th><th class="n">소장</th><th class="n">위시</th><th class="n">산 값 합계</th><th class="n">소장품 정가 합계</th><th class="n">메모</th><th class="n">시세 기록</th></tr></thead><tbody>
  ${rows.map(r=>`<tr><td><a href="#${r.c}" style="color:inherit;text-decoration:none"><span class="dot" style="--c:${CH[r.c].color}"></span>${CH[r.c].name}</a></td><td class="n">${r.own}<small>/ ${r.tot}</small></td><td class="n">${r.wish}</td><td class="n">${yen(r.paid)}<small>≈ ${won(r.paid)}원</small></td><td class="n">${yen(r.list)}<small>≈ ${won(r.list)}원</small></td><td class="n">${r.memo}</td><td class="n">${r.log}</td></tr>`).join('')}
  </tbody><tfoot><tr><td>합계</td><td class="n">${T.own}</td><td class="n">${T.wish}</td><td class="n">${yen(T.paid)}<small>≈ ${won(T.paid)}원</small></td><td class="n">${yen(T.list)}<small>≈ ${won(T.list)}원</small></td><td class="n">${T.memo}</td><td class="n">${T.log}</td></tr></tfoot></table></div></section>
  <section class="sec"><h2>구매 가계부<small>산 값을 적은 굿즈 · 적은 날짜순</small></h2>
- ${ledger.length?`<div class="tblw"><table class="ledger"><thead><tr><th>적은 날</th><th>굿즈</th><th class="n">정가</th><th class="n">산 값</th><th class="n">차이</th></tr></thead><tbody>${ledger.map(x=>`<tr><td style="white-space:nowrap">${esc(x.d)}</td><td><a href="#${x.c}&j=${encodeURIComponent(x.it.id)}" style="color:inherit"><span class="dot" style="--c:${CH[x.c].color}"></span>${esc(x.it.ko)}</a></td><td class="n">${x.it.price!=null?yen(x.it.price):'미확인'}</td><td class="n">${yen(x.p)}<small>≈ ${won(x.p)}원</small></td><td class="n">${x.it.price!=null?pc(x.p,x.it.price):''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="hint">아직 산 값을 적은 굿즈가 없어요.</p>'}</section>
+ ${ledger.length?`<p class="hint">${(()=>{const g={};for(const x of ledger){const k=x.x.where||'';(g[k]=g[k]||{n:0,s:0,k:0}).n++;g[k].s+=x.p;if(x.x.cur==='KRW')g[k].k++}return Object.entries(g).sort((a,b)=>b[1].s-a[1].s).map(([k,v])=>`<b>${k?WHERE[k]||k:'산 곳 미기록'}</b> ${v.n}개 ${yen(v.s)}${v.k?` (원화 ${v.k}개 포함)`:''}`).join(' · ')})()}</p>`:''}
+ ${ledger.length?`<div class="tblw"><table class="ledger"><thead><tr><th>적은 날</th><th>굿즈</th><th>산 곳</th><th class="n">정가</th><th class="n">산 값</th><th class="n">차이</th></tr></thead><tbody>${ledger.map(x=>`<tr><td style="white-space:nowrap">${esc(x.d)}</td><td><a href="#${x.c}&j=${encodeURIComponent(x.it.id)}" style="color:inherit"><span class="dot" style="--c:${CH[x.c].color}"></span>${esc(x.it.ko)}</a></td><td style="white-space:nowrap">${x.x.where?WHERE[x.x.where]||'':'<span style="color:var(--mute)">미기록</span>'}${x.x.cur==='KRW'?'<span class="wtag">한국 양도</span>':''}</td><td class="n">${x.it.price!=null?yen(x.it.price):'미확인'}</td><td class="n">${x.x.cur==='KRW'?`${wonFmt(x.x.p)}원<small>≈ ${yen(Math.round(x.p*100)/100)}</small>`:`${yen(x.p)}<small>≈ ${won(x.p)}원</small>`}</td><td class="n">${x.it.price!=null?pc(x.p,x.it.price):''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="hint">아직 산 값을 적은 굿즈가 없어요.</p>'}</section>
  <section class="sec"><h2>메모 모음<small>${memoL.length}개 · 누르면 도감 카드로 가요</small></h2>
  ${memoL.length?`<div class="memos">${memoL.map(x=>`<div class="memo" data-h="${esc(CH[x.c].name+' · '+x.it.ko)}" data-goto="${x.c}|${esc(x.it.id)}">${esc(x.t)}</div>`).join('')}</div>`:'<p class="hint">도감 카드의 「✎ 메모 쓰기」로 구매처, 교환 내역, 상태 같은 걸 적어 둘 수 있어요.</p>'}</section>
  <section class="sec"><h2>위시리스트 미리보기</h2>${(()=>{const L=[];for(const c of CK){const m=mine(c);for(const id of m.wish)if(m.by[id])L.push([c,m.by[id]])}return L.length?`<div class="grid">${L.slice(0,8).map(([c,it])=>polHTML(c,it)).join('')}</div>${L.length>8?`<p class="hint"><a href="#wish">전체 ${L.length}개 보기</a></p>`:''}`:'<p class="hint">아직 담은 굿즈가 없어요.</p>'})()}</section>`;

@@ -67,11 +67,14 @@ def expand(x, c):
     base = re.sub(r'系列$', '', x['zh'])
     out = []
     for n, (zh, ko, price, unit, *ear) in enumerate(SP['P'][sid], 1):
-        zh2 = zh if zh.startswith(base) else base + ' ' + re.sub(r'^系列', '', zh)
-        out.append(dict(x, id=f'{sid[2:]}-{n}', chars=[c], zh=zh2, ko=f'{x["ko"]} · {ko} ({KN[c]} 버전)',
+        zh2 = zh[1:] if zh.startswith('=') else zh if zh.startswith(base) else base + ' ' + re.sub(r'^系列', '', zh)
+        shared = ko.startswith('*')  # one design shared by every character in the series (no per-character version)
+        if shared: ko = ko[1:]
+        out.append(dict(x, id=f'{sid[2:]}-{n}', chars=(SP['CHARS'].get(sid) or list(CH)) if shared else [c], zh=zh2, ko=f'{x["ko"]} · {ko}' + ('' if shared else f' ({KN[c]} 버전)'),
                         items='', price=price, priceTxt='', unit=unit if unit != '~' else '', early=ear[0] if ear else None, alt='',
                         note='공지 포스터에서 가격 판독. ' + ('이미지는 포스터에서 이 캐릭터 버전만 잘라낸 것(포스터 배치 순서 기준)' if os.path.exists(f'{R}/img/items/{sid[2:]}-{n}_{c}.webp') else '이미지는 포스터의 해당 품목 부분(5인 전체)' if os.path.exists(f'{R}/img/items/{sid[2:]}-{n}_all.webp') else '캐릭터별 개별 이미지는 포스터 참고'), thumb=next((p for p in [f'img/items/{sid[2:]}-{n}_{c}.webp', f'img/items/{sid[2:]}-{n}_all.webp', x.get('thumb') or '', f'img/series/{sid}.webp'] if p and os.path.exists(f'{R}/{p}')), ''),
                         types=types_of(zh, ko)))
+        if shared: out[-1]['note'] = '공지 포스터에서 가격 판독. 캐릭터별 버전이 없는 공용 도안 1종이라 참여 캐릭터 페이지마다 같은 항목으로 표시' + ('(이미지는 포스터에서 이 품목만 잘라낸 것).' if os.path.exists(f'{R}/img/items/{sid[2:]}-{n}_all.webp') else '.')
     return out
 G = {x['id']: x for x in group_base}
 
@@ -168,8 +171,9 @@ def collab_items(c):
                 src = ([[url, '품목 공지 (웨이보)']] if url else []) + g['src']
                 gnote = g['note'] if own or 'sr2' != cid else g['note'].replace('캐릭터별 상품 사진', '전체 상품 사진')
                 dt = opt.get('date', g['date'])
-                out.append(dict(id=iid, kind='collab', chars=[c], year=int(dt[:4]), date=dt,
-                                ko=f"{g['ko']} · {gko + ' ' if gko else ''}{ko} ({KN[c]} 버전)",
+                shared = opt.get('shared') or g.get('shared')  # one item for everyone, no per-character version
+                out.append(dict(id=iid, kind='collab', chars=(g.get('chars') or list(CH)) if shared else [c], year=int(dt[:4]), date=dt,
+                                ko=f"{g['ko']} · {gko + ' ' if gko else ''}{ko}" + ('' if shared else f" ({KN[c]} 버전)"),
                                 zh=f"{g['zh']} · {gzh + ' ' if gzh else ''}{zh}", items='', price=price,
                                 priceTxt=opt.get('priceTxt', '' if price is not None else '미확인'), unit=unit,
                                 early=None, alt=opt.get('alt', ''), lim='y', limTxt=g['lim'], re=[], shop=g['shop'], src=src, img='',
@@ -180,6 +184,59 @@ def collab_items(c):
 JT = dict(date='2024-01-28', year=2024, lim='y', limTxt='기간한정 예약 (2024-01-28 ~ 02-28)',
           shop='天猫「光与夜之恋旗舰店」· 聚诚品「光与夜之恋周边商城」', re=[],
           src=[['https://www.taptap.cn/moment/499960777503933235', '공식 상품 공지']])
+
+# Nendoroid (GOOD SMILE ARTS Shanghai) + the pre-order bonus badge. Prices: goodsmile.info (Japan) and Hpoi (fan DB) only.
+GS = 'https://www.goodsmile.info/en/product/'
+HP = 'https://www.hpoi.net/hobby/'
+NENDO = {
+    'qi':      dict(no='#2073', date='2023-07', hp='74971', gs='14801/Nendoroid+Sariel.html', cn=None, jp='7,900엔(세금 포함)'),
+    'xiaoyi':  dict(no='#2074', date='2023-11', hp='74968', gs='14802/Nendoroid+Osborn.html', cn=359, jp='7,900엔(세금 포함)'),
+    'luchen':  dict(no='#2075', date='2024-01', hp='74970', gs='14803/Nendoroid+Evan.html', cn=359, jp='7,900엔(세금 포함)'),
+    'charlie': dict(no='#2017', date='2023-05', hp='74973', gs=None, cn=None, jp='8,690엔(세금 포함, Hpoi 기준)'),
+    'xia':     dict(no='', date='2024-02', hp='74974', gs=None, cn=None, jp=None),
+}
+GSC_BADGE = {'qi': ('2022-12-30', '701575335774445286'), 'xia': ('2023-08-11', '701575335774445287'), 'charlie': ('2022-11-06', '701575335774445288')}
+
+def nendo_items(c):
+    n = NENDO[c]; out = []
+    src = ([[GS + n['gs'], 'GOOD SMILE 공식 상품 페이지']] if n['gs'] else []) + [[HP + n['hp'], 'Hpoi 피규어 위키 (팬 DB)']]
+    jp = f"일본 정가 {n['jp']}" if n['jp'] else ''
+    out.append(dict(id='q-nendo', kind='collab', chars=[c], year=int(n['date'][:4]), date=n['date'],
+                    ko=f"넨도로이드 {KN[c]}{' ' + n['no'] if n['no'] else ''}", zh=f"粘土人{n['no']} 光与夜之恋 {CH[c]}",
+                    price=n['cn'], priceTxt='' if n['cn'] else '중국 정가 미확인', unit='', early=None,
+                    alt=(jp + ' · ' if jp and n['cn'] else '') + ('중국 대리판 가격은 Hpoi 기준' if n['cn'] else jp),
+                    lim='u', limTxt='미확인 (예약 수주 생산)', re=[], shop='GOOD SMILE 공식몰·대리점 (중국: 良笑塑美 GOOD SMILE ARTS Shanghai)',
+                    src=src, img='', maker='GOOD SMILE ARTS Shanghai', types=['figure'], thumb=f'img/{c}/q-nendo.webp',
+                    note=f"높이 약 100mm 가동 피규어. 발매(출하) {n['date']}. 이미지는 Hpoi 표지 이미지."))
+    if c in GSC_BADGE:
+        d, qid = GSC_BADGE[c]
+        out.append(dict(id='q-gsc', kind='collab', chars=[c], year=int(d[:4]), date=d, ko='넨도로이드 특전 캔뱃지 (약 6cm)',
+                        zh=f'{CH[c]}-GSC粘土人特典徽章', price=None, priceTxt='비매품 (넨도로이드 예약 특전)', unit='', early=None, alt='',
+                        lim='y', limTxt='넨도로이드 예약 특전', re=[], shop='넨도로이드 예약 구매 특전',
+                        src=[[f'https://qiandao.com/spu?id={qid}', '千岛 (팬 DB, 비공식)'], [HP + n['hp'], 'Hpoi 피규어 위키 (팬 DB)']],
+                        img='', maker='GOOD SMILE', qd=1, types=['badge'], thumb=f'img/{c}/q-gsc.webp',
+                        note='날짜는 千岛 표기(발매일 항목) 그대로. 이미지는 千岛 등록 이미지(SAMPLE 표기).'))
+    return out
+
+def split_pair(x):
+    """A birthday entry that names two products ('生日色纸/亚克力色纸', price of the 2nd in alt) becomes two entries.
+    The first keeps the old id so saved ownership still points at it."""
+    if x['kind'] != 'solo' or '/' not in x.get('zh', '') or ' / ' not in x.get('ko', ''): return [x]
+    z1, z2 = x['zh'].split('/', 1)
+    k1, k2 = x['ko'].split(' / ', 1)
+    pre = re.match(r'^(20\d\d 생일 )', k1)
+    if pre and not k2.startswith(pre.group(1)): k2 = pre.group(1) + k2
+    if not z2.startswith('生日') and z1.startswith('生日'): z2 = '生日' + z2
+    alt = x.get('alt') or ''
+    m = re.match(r'^(\d+(?:\.\d+)?)\s*\(', alt)
+    p2 = (float(m.group(1)) if '.' in m.group(1) else int(m.group(1))) if m else None
+    same = '사진은 공지에서 두 품목이 함께 나온 이미지.'
+    a = dict(x, zh=z1, ko=k1, alt='', unit='' if x.get('unit') == '~' else x.get('unit', ''), note=((x.get('note') or '') + ' ' + same).strip())
+    b = dict(x, id=x['id'] + '-b', zh=z2, ko=k2, price=p2, priceTxt='' if p2 is not None else '미확인', early=None, alt='',
+             unit='' if x.get('unit') == '~' else x.get('unit', ''),
+             note=((alt + '. ' if p2 is None and alt else '') + same).strip())
+    a['types'] = types_of(z1, k1); b['types'] = types_of(z2, k2)
+    return [a, b]
 
 def build(c):
     items = []
@@ -196,7 +253,7 @@ def build(c):
         x.setdefault('chars', [c] if x['kind'] == 'solo' else (list(CH) if x['kind'] == 'group' else [c]))
         x['types'] = types_of(x.get('zh'), x.get('ko'), x.get('items'))
         if x.get('thumb') and not x['thumb'].startswith('img/'): x['thumb'] = f'img/{c}/{x["thumb"]}.webp'
-        items.extend(expand(x, c) if x['kind'] == 'group' else [x])
+        items.extend(expand(x, c) if x['kind'] == 'group' else split_pair(x))
     have_bday = {x['year'] for x in items if x['kind'] == 'solo' and x.get('year')}
     gifts = {x['year'] for x in items if x['id'].startswith('g')}
     for x in wk:
@@ -207,6 +264,8 @@ def build(c):
                       price=98, priceTxt='', unit='', early=None, types=['plush', 'card'], thumb=f'img/{c}/jt-plush.webp', img='', **JT))
     items.append(dict(id='jt-card', kind='collab', chars=[c], ko='「동심」 상하이·시안·광저우 교통카드 (카드형)', zh=f'萌动童心联名交通卡·{CH[c]}款',
                       price=40, priceTxt='', unit='', early=None, types=['card'], thumb='img/series/s-jt.webp', img='', **JT))
+    items = [dict(x, priceTxt='비매품 (넨도로이드 예약 특전)', lim='y', limTxt='넨도로이드 예약 특전', shop='넨도로이드 예약 구매 특전') if x['id'] == 'q-gsc' else x for x in items]
+    items.extend(nendo_items(c))
     items.extend(collab_items(c))
     for x in items:
         sid = x['id'] if x['id'].startswith('s-') else 's-' + x['id'].rsplit('-', 1)[0]
