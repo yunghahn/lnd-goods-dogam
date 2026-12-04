@@ -27,6 +27,7 @@ TYPE_NAME = {k: n for k, n, _ in TYPES}
 
 def types_of(*texts):
     t = ' '.join(x for x in texts if x)
+    t = t.replace('饭盒', '杯').replace('盲盒', '').replace('端盒', '').replace('도시락', '컵').replace('랜덤 박스', '')
     out = [k for k, _, kws in TYPES if any(w in t for w in kws)]
     # a box that holds badges etc. is still a box first
     return out or ['etc']
@@ -38,6 +39,38 @@ def load(f, d=None):
 
 off = {c: load(f'official-{c}.json', []) for c in ['luchen', 'xiaoyi']}
 group_base = [x for x in off['luchen'] if x['kind'] == 'group']
+SP = {}
+exec(open(S('series_prices.py'), encoding='utf-8').read(), SP)
+NW = {}
+exec(open(S('new2026.py'), encoding='utf-8').read(), NW)
+SP['P'].update(NW['NP']); SP['GP'].update(NW['NG'])
+for k, v in NW['NS'].items():
+    if v[5]: SP['CHARS'][k] = v[5]
+NEW_GROUPS = [dict(id=k, kind='group', year=int(v[2][:4]), date=v[2], ko=v[1], zh=v[0], items='', price=None, priceTxt='미확인', early=None,
+                   unit='', lim='y', limTxt=f'기간한정 예약 판매 ({v[3]})', re=[], shop='위챗 미니프로그램「光与夜之恋周边商城」· 谷乐屋 GOODSLOVE 매장 수령',
+                   src=[[NW['XM'] + v[4], '공식 상품 공지 (샤오미 게임센터 게재본)']], img='', note='', thumb=f'img/series/{k}.webp')
+              for k, v in NW['NS'].items()]
+KN = {'luchen': '육시헌', 'xiaoyi': '소휘', 'qi': '제신율', 'charlie': '차이수', 'xia': '하민성'}
+
+def expand(x, c):
+    """Split an official group series into this character's own items (prices read from the announcement poster)."""
+    sid = x['id']
+    if sid in SP['CHARS'] and c not in SP['CHARS'][sid]: return []
+    if sid not in SP['P']:
+        if sid in SP['GP']:
+            p, u, txt = SP['GP'][sid]
+            x = dict(x, price=p, unit=u if p is not None else '', priceTxt='' if p is not None else '공통 도안 · 상세는 비고', note=(x.get('note') or '') + (' ' if x.get('note') else '') + '공지 가격: ' + txt)
+        if sid in SP['CHARS']: x['chars'] = SP['CHARS'][sid]
+        return [x]
+    base = re.sub(r'系列$', '', x['zh'])
+    out = []
+    for n, (zh, ko, price, unit, *ear) in enumerate(SP['P'][sid], 1):
+        zh2 = zh if zh.startswith(base) else base + ' ' + re.sub(r'^系列', '', zh)
+        out.append(dict(x, id=f'{sid[2:]}-{n}', chars=[c], zh=zh2, ko=f'{x["ko"]} · {ko} ({KN[c]} 버전)',
+                        items='', price=price, priceTxt='', unit=unit if unit != '~' else '', early=ear[0] if ear else None, alt='',
+                        note='공지 포스터에서 가격 판독. 캐릭터별 개별 이미지는 포스터 참고', thumb=x.get('thumb') or f'img/series/{sid}.webp',
+                        types=types_of(zh, ko)))
+    return out
 G = {x['id']: x for x in group_base}
 
 # wiki series prefix -> official group id
@@ -120,6 +153,7 @@ def build(c):
     official = off.get(c)
     if official is None:  # new characters: shared group list + their own birthday file
         official = [dict(x) for x in group_base] + load(f'bday-{c}.json', [])
+    official = official + [dict(x) for x in NEW_GROUPS]
     covered = {x['gid'] for x in wk if x['gid'] and x['chars'] == [c]}
     for x in official:
         x = dict(x)
@@ -128,7 +162,7 @@ def build(c):
         x.setdefault('chars', [c] if x['kind'] == 'solo' else (list(CH) if x['kind'] == 'group' else [c]))
         x['types'] = types_of(x.get('zh'), x.get('ko'), x.get('items'))
         if x.get('thumb') and not x['thumb'].startswith('img/'): x['thumb'] = f'img/{c}/{x["thumb"]}.webp'
-        items.append(x)
+        items.extend(expand(x, c) if x['kind'] == 'group' else [x])
     have_bday = {x['year'] for x in items if x['kind'] == 'solo' and x.get('year')}
     gifts = {x['year'] for x in items if x['id'].startswith('g')}
     for x in wk:
@@ -140,6 +174,10 @@ def build(c):
     items.append(dict(id='jt-card', kind='collab', chars=[c], ko='「동심」 상하이·시안·광저우 교통카드 (카드형)', zh=f'萌动童心联名交通卡·{CH[c]}款',
                       price=40, priceTxt='', unit='', early=None, types=['card'], thumb='img/series/s-jt.webp', img='', **JT))
     for x in items:
+        sid = x['id'] if x['id'].startswith('s-') else 's-' + x['id'].rsplit('-', 1)[0]
+        for d, aid in NW['RR'].get(sid, []):
+            r = [d, NW['XM'] + aid, '여분 재판매(余量返场)']
+            if r not in x.setdefault('re', []): x['re'] = x['re'] + [r]
         if not x.get('thumb'):
             for p in [f'img/{c}/{x["id"]}.webp', f'img/series/{x["id"]}.webp']:
                 if os.path.exists(f'{R}/{p}'): x['thumb'] = p; break
