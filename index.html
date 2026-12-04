@@ -223,6 +223,12 @@ dialog p{font-size:14px;color:var(--mute);margin:6px 0}
 <div class="toast" id="toast"></div>
 
 <script>
+function imgFail(im){
+  const n=+(im.dataset.retry||0);
+  if(n<2){im.dataset.retry=n+1;const u=im.getAttribute('src').split('?')[0];setTimeout(()=>{im.src=u+'?r='+(n+1)},600*(n+1));return;}
+  const b=im.closest('.th');if(!b)return;const s=document.createElement('span');s.className='th none';s.textContent='이미지 준비 중';b.replaceWith(s);
+}
+
 const CH={
  luchen:{name:'육시헌',zh:'陆沉',title:'육시헌 공식 굿즈 도감',lead:'빛과 밤의 사랑 육시헌(陆沉) 공식 굿즈의 최초 발매 정가와 재판매 이력. 중고 매물 가격을 넣으면 정가 대비 몇 % 비싼지 바로 보여요.'},
  xiaoyi:{name:'소휘',zh:'萧逸',title:'소휘 공식 굿즈 도감',lead:'빛과 밤의 사랑 소휘(萧逸) 공식 굿즈의 최초 발매 정가와 재판매 이력. 중고 매물 가격을 넣으면 정가 대비 몇 % 비싼지 바로 보여요.'},
@@ -329,7 +335,7 @@ function rowHTML(it){
  const lsrc=it.img||((it.src||[])[0]||[])[0]||'';
  return `<article class="row${o?' own':''}" data-id="${it.id}">
  <input type="checkbox" class="ck" data-own="${it.id}" ${o?'checked':''} ${viewOnly?'disabled':''} aria-label="소장 여부: ${esc(it.ko)}">
- ${th?`<button class="th" type="button" data-lb="${it.id}" data-src="${esc(lsrc)}" aria-label="이미지 크게 보기"><img src="${th.src}" alt="${esc(it.ko)} 이미지" loading="lazy">${th.cap?`<i>${th.cap}</i>`:''}</button>`:`<span class="th none">이미지 준비 중</span>`}
+ ${th?`<button class="th" type="button" data-lb="${it.id}" data-src="${esc(lsrc)}" aria-label="이미지 크게 보기"><img src="${th.src}" alt="${esc(it.ko)} 이미지" loading="lazy" decoding="async" onerror="imgFail(this)">${th.cap?`<i>${th.cap}</i>`:''}</button>`:`<span class="th none">이미지 준비 중</span>`}
  <div>
   <div class="nm">${esc(it.ko)}</div>
   <div class="zh">${esc(it.zh)}</div>
