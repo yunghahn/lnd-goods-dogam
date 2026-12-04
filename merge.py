@@ -167,7 +167,8 @@ def collab_items(c):
                 thumb = f'img/items/{iid}_{c}.webp' if own else (f'img/items/{iid}_all.webp' if os.path.exists(f'{R}/img/items/{iid}_all.webp') else '')
                 src = ([[url, '품목 공지 (웨이보)']] if url else []) + g['src']
                 gnote = g['note'] if own or 'sr2' != cid else g['note'].replace('캐릭터별 상품 사진', '전체 상품 사진')
-                out.append(dict(id=iid, kind='collab', chars=[c], year=int(g['date'][:4]), date=g['date'],
+                dt = opt.get('date', g['date'])
+                out.append(dict(id=iid, kind='collab', chars=[c], year=int(dt[:4]), date=dt,
                                 ko=f"{g['ko']} · {gko + ' ' if gko else ''}{ko} ({KN[c]} 버전)",
                                 zh=f"{g['zh']} · {gzh + ' ' if gzh else ''}{zh}", items='', price=price,
                                 priceTxt=opt.get('priceTxt', '' if price is not None else '미확인'), unit=unit,
