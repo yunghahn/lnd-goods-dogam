@@ -68,7 +68,7 @@ def expand(x, c):
         zh2 = zh if zh.startswith(base) else base + ' ' + re.sub(r'^系列', '', zh)
         out.append(dict(x, id=f'{sid[2:]}-{n}', chars=[c], zh=zh2, ko=f'{x["ko"]} · {ko} ({KN[c]} 버전)',
                         items='', price=price, priceTxt='', unit=unit if unit != '~' else '', early=ear[0] if ear else None, alt='',
-                        note='공지 포스터에서 가격 판독' + ('' if os.path.exists(f'{R}/img/items/{sid[2:]}-{n}_{c}.webp') else '. 캐릭터별 개별 이미지는 포스터 참고'), thumb=next((p for p in [f'img/items/{sid[2:]}-{n}_{c}.webp', f'img/items/{sid[2:]}-{n}_all.webp', x.get('thumb') or '', f'img/series/{sid}.webp'] if p and os.path.exists(f'{R}/{p}')), ''),
+                        note='공지 포스터에서 가격 판독. ' + ('이미지는 포스터에서 이 캐릭터 버전만 잘라낸 것(포스터 배치 순서 기준)' if os.path.exists(f'{R}/img/items/{sid[2:]}-{n}_{c}.webp') else '이미지는 포스터의 해당 품목 부분(5인 전체)' if os.path.exists(f'{R}/img/items/{sid[2:]}-{n}_all.webp') else '캐릭터별 개별 이미지는 포스터 참고'), thumb=next((p for p in [f'img/items/{sid[2:]}-{n}_{c}.webp', f'img/items/{sid[2:]}-{n}_all.webp', x.get('thumb') or '', f'img/series/{sid}.webp'] if p and os.path.exists(f'{R}/{p}')), ''),
                         types=types_of(zh, ko)))
     return out
 G = {x['id']: x for x in group_base}
